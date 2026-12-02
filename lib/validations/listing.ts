@@ -1,0 +1,42 @@
+import { z } from "zod";
+
+export const createListingSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(5, "Title must contain at least 5 characters")
+    .max(100, "Title cannot exceed 100 characters"),
+
+  description: z
+    .string()
+    .trim()
+    .max(1000, "Description cannot exceed 1000 characters")
+    .optional(),
+
+  parkingType: z.enum(["OPEN", "COVERED", "GARAGE", "PRIVATE_SLOT"]),
+
+  vehicleTypes: z
+    .array(z.string())
+    .min(1, "Select at least one vehicle type"),
+
+  dailyPrice: z.coerce
+    .number()
+    .positive("Daily price must be greater than zero")
+    .max(100000, "Daily price is too high"),
+
+  exactAddress: z
+    .string()
+    .trim()
+    .min(10, "Enter a complete address")
+    .max(300, "Address cannot exceed 300 characters"),
+
+  cityId: z.string().min(1, "Select a city"),
+
+  localityId: z.string().min(1, "Select a locality"),
+
+  latitude: z.coerce.number().min(-90).max(90),
+
+  longitude: z.coerce.number().min(-180).max(180),
+});
+
+export type CreateListingInput = z.infer<typeof createListingSchema>;
