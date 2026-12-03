@@ -156,7 +156,7 @@ try {
                   longitude: listing.approximateLongitude,
                 }
               : null,
-          locality: listing.locality.name,
+          locality: listing.locality?.name ?? null,
           city: listing.city.name,
           images: listing.images,
         };

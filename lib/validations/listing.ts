@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 export const createListingSchema = z.object({
@@ -32,7 +33,8 @@ export const createListingSchema = z.object({
 
   cityId: z.string().min(1, "Select a city"),
 
-  localityId: z.string().min(1, "Select a locality"),
+  // Locality is optional because GPS coordinates identify the location.
+  localityId: z.string().optional(),
 
   latitude: z.coerce.number().min(-90).max(90),
 

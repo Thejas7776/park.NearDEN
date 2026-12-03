@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -49,20 +50,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 4. Verify that the locality belongs to the selected city.
-    const locality = await prisma.locality.findFirst({
-      where: {
-        id: data.localityId,
-        cityId: data.cityId,
-        isActive: true,
-      },
-    });
+    // 4. Verify locality only when one is provided.
+    if (data.localityId) {
+      const locality = await prisma.locality.findFirst({
+        where: {
+          id: data.localityId,
+          cityId: data.cityId,
+          isActive: true,
+        },
+      });
 
-    if (!locality) {
-      return NextResponse.json(
-        { success: false, message: "Selected locality is invalid." },
-        { status: 400 }
-      );
+      if (!locality) {
+        return NextResponse.json(
+          { success: false, message: "Selected locality is invalid." },
+          { status: 400 }
+        );
+      }
     }
 
     // 5. Create the parking listing.
@@ -70,7 +73,7 @@ export async function POST(request: NextRequest) {
       data: {
         homeownerId: user.id,
         cityId: data.cityId,
-        localityId: data.localityId,
+        localityId: data.localityId || null,
         title: data.title,
         description: data.description || null,
         parkingType: data.parkingType,
