@@ -1,39 +1,357 @@
 
-import Link from "next/link";
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 
 export default function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const element = heroRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const handleMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+
+    setTilt({ x: y * -5, y: x * 5 });
+  };
+
+  const resetTilt = () => setTilt({ x: 0, y: 0 });
+
   return (
-    <section className="bg-[#15191F] px-6 py-16 text-white sm:py-24">
-      <div className="mx-auto max-w-7xl">
-        <p className="text-sm font-semibold tracking-wide text-[#C58B60]">
-          PARKNEAR
-        </p>
+    <section
+      ref={heroRef}
+      className="relative overflow-hidden bg-[#F4F2E9] text-[#111713]"
+    >
+      <style>{`
+        @keyframes pn-rise {
+          from { opacity: 0; transform: translateY(35px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
 
-        <h1 className="mt-6 max-w-2xl text-4xl font-bold leading-tight sm:text-6xl">
-          Find a parking space
-          <span className="text-[#C58B60]"> near you.</span>
-        </h1>
+        @keyframes pn-draw {
+          from { stroke-dashoffset: 1000; }
+          to { stroke-dashoffset: 0; }
+        }
 
-        <p className="mt-5 max-w-lg text-base leading-7 text-[#B9C2CB]">
-          Discover available residential parking spaces or
-          list your unused space.
-        </p>
+        @keyframes pn-marker {
+          0%, 100% { transform: translateY(0) scale(1); }
+          50% { transform: translateY(-8px) scale(1.04); }
+        }
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            href="#find-parking"
-            className="rounded-xl bg-[#C58B60] px-6 py-3.5 text-sm font-bold text-[#15191F] transition hover:bg-[#D9A77F]"
+        @keyframes pn-ring {
+          0% { transform: scale(.65); opacity: .65; }
+          100% { transform: scale(1.8); opacity: 0; }
+        }
+
+        .pn-reveal {
+          opacity: 0;
+          animation: pn-rise .85s cubic-bezier(.2,.75,.25,1) forwards;
+        }
+
+        .pn-route {
+          stroke-dasharray: 1000;
+          stroke-dashoffset: 1000;
+          animation: pn-draw 2.4s ease .6s forwards;
+        }
+
+        .pn-marker {
+          animation: pn-marker 3s ease-in-out infinite;
+        }
+
+        .pn-ring {
+          animation: pn-ring 2.4s ease-out infinite;
+        }
+
+        .pn-stagger-1 { animation-delay: .12s; }
+        .pn-stagger-2 { animation-delay: .28s; }
+        .pn-stagger-3 { animation-delay: .44s; }
+        .pn-stagger-4 { animation-delay: .6s; }
+
+        @media (prefers-reduced-motion: reduce) {
+          .pn-reveal, .pn-route, .pn-marker, .pn-ring {
+            animation: none !important;
+            opacity: 1 !important;
+            transform: none !important;
+            stroke-dashoffset: 0 !important;
+          }
+        }
+      `}</style>
+
+      {/* Background typography */}
+      <div className="pointer-events-none absolute -right-5 top-5 select-none overflow-hidden text-[18vw] font-black leading-none tracking-[-0.1em] text-[#EAE8DE]">
+        PARK
+      </div>
+
+      <div className="relative mx-auto max-w-[1500px] px-5 pb-16 pt-5 sm:px-10 sm:pb-24 sm:pt-7 lg:px-16 lg:pt-8">
+        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.08fr] lg:gap-8">
+
+          {/* LEFT: Editorial content */}
+          <div className="relative z-10">
+            <div className={`mb-6 flex items-center gap-3 ${visible ? 'pn-reveal' : 'opacity-0'}`}>
+              <span className="h-3 w-3 rotate-45 bg-[#263CEB]" />
+              <span className="text-[11px] font-black uppercase tracking-[0.22em] text-[#263CEB]">
+                PARKING, WITHOUT THE HUNT
+              </span>
+            </div>
+
+            {/* City pride message */}
+            <div className={`mb-8 max-w-xl border-l-[5px] border-[#D9FF57] bg-[#172B23] px-5 py-5 shadow-[0_12px_30px_rgba(23,43,35,0.10)] sm:px-6 ${visible ? 'pn-reveal pn-stagger-1' : 'opacity-0'}`}>
+              <p className="text-[10px] font-black uppercase tracking-[0.24em] text-[#D9FF57]">
+                🌿 A CITY WE LOVE
+              </p>
+
+              <h2 className="mt-1 text-xl font-black tracking-tight text-green-100 sm:text-2xl">
+                Mysuru, Cleanest city in India.!
+              </h2>
+
+              <div className="mt-3 max-w-md text-sm leading-6 text-[#789289] sm:text-base text-style-italic">
+  <p>Lets make our city cleaner, together.</p>
+
+  <p className="mt-1">
+    Find parking nearby, keep roads clear, reduce traffic,
+    and make our neighbourhoods more beautiful.
+  </p>
+</div>
+
+            </div>
+
+            <h1 className={`max-w-[720px] text-[clamp(4rem,8.2vw,8.5rem)] font-black leading-[0.83] tracking-[-0.09em] ${visible ? 'pn-reveal pn-stagger-2' : 'opacity-0'}`}>
+              PARKING
+              <br />
+              <span className="relative inline-block text-[#263CEB]">
+                IS
+                <span className="absolute -bottom-2 left-0 h-[7px] w-full bg-[#D9FF57]" />
+              </span>
+              <br />
+              <span className="font-serif font-normal italic tracking-[-0.08em]">
+                closer.
+              </span>
+            </h1>
+
+            <div className={`mt-9 flex max-w-lg gap-4 ${visible ? 'pn-reveal pn-stagger-3' : 'opacity-0'}`}>
+              <div className="mt-1 w-1 shrink-0 bg-[#D9FF57]" />
+              <p className="text-base leading-8 text-[#59615B] sm:text-lg">
+                Discover private parking spaces around your destination.
+                Find a nearby spot shared by someone in your neighbourhood.
+              </p>
+            </div>
+
+            <div className="mt-14 flex items-center gap-5 border-t border-[#D7D8CE] pt-6">
+              <div className="flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[#263CEB]" />
+                <span className="h-2 w-2 rounded-full bg-[#D9FF57]" />
+                <span className="h-2 w-2 rounded-full bg-[#18211C]" />
+              </div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#777F76]">
+                One space can make a difference.
+              </p>
+            </div>
+          </div>
+
+          {/* RIGHT: Parking visual and action buttons */}
+          <div
+            className={`relative mx-auto w-full max-w-[690px] ${visible ? 'pn-reveal pn-stagger-2' : 'opacity-0'}`}
+            onMouseMove={handleMove}
+            onMouseLeave={resetTilt}
+            style={{ perspective: '1200px' }}
           >
-            Find Parking
-          </Link>
+            {/* ACTION BUTTONS - ABOVE BLUE CARD */}
+            <div className="mb-6 flex flex-wrap justify-end gap-3">
+              <Link
+                href="#find-parking"
+                className="group inline-flex items-center gap-3 rounded-full bg-[#263CEB] px-6 py-3.5 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-[#1729C5] hover:shadow-[0_14px_35px_rgba(38,60,235,.25)]"
+              >
+                Find parking
+                <span className="text-lg transition-transform duration-300 group-hover:translate-x-1">
+                  ↗
+                </span>
+              </Link>
 
-          <Link
-            href="#list-space"
-            className="rounded-xl border border-white/20 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-[#C58B60]"
-          >
-            List Your Space
-          </Link>
+              <Link
+                href="#list-space"
+                className="group inline-flex items-center gap-3 rounded-full border-2 border-[#18211C] bg-[#F4F2E9] px-6 py-3.5 text-sm font-bold text-[#111713] transition-all duration-300 hover:-translate-y-1 hover:bg-[#D9FF57]"
+              >
+                Share your space
+                <span className="text-lg transition-transform duration-300 group-hover:translate-x-1">
+                  →
+                </span>
+              </Link>
+            </div>
+
+            <div
+              className="relative transition-transform duration-300 ease-out"
+              style={{
+                transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+              }}
+            >
+              {/* Main visual */}
+              <div className="relative min-h-[490px] overflow-hidden rounded-[2rem] bg-[#263CEB] p-4 shadow-[0_35px_80px_rgba(38,60,235,.18)] sm:min-h-[570px] sm:p-7">
+
+                <div className="pointer-events-none absolute -right-4 -top-16 text-[17rem] font-black leading-none tracking-[-0.12em] text-white/[0.055]">
+                  P
+                </div>
+
+                <div className="relative z-10 flex items-start justify-between">
+                  <div>
+                    <p className="text-[10px] font-bold tracking-[0.22em] text-[#D9FF57]">
+                      YOUR NEXT PARKING SPOT
+                    </p>
+                    <h2 className="mt-3 text-2xl font-bold leading-tight text-white sm:text-3xl">
+                      Find your way
+                      <br />
+                      to a better spot.
+                    </h2>
+                  </div>
+
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#D9FF57] text-2xl font-bold text-[#17211B] transition-transform duration-500 hover:rotate-45">
+                    ↗
+                  </div>
+                </div>
+
+                {/* Neighbourhood map */}
+                <div className="relative mt-7 h-[320px] overflow-hidden rounded-[1.5rem] bg-[#EAEBDD] sm:h-[375px]">
+
+                  <div
+                    className="absolute inset-0 opacity-40"
+                    style={{
+                      backgroundImage: 'radial-gradient(#AAB3A3 1px, transparent 1px)',
+                      backgroundSize: '17px 17px',
+                    }}
+                  />
+
+                  {/* Abstract city blocks */}
+                  <div className="absolute left-[5%] top-[6%] h-[18%] w-[23%] rotate-[-5deg] rounded-xl bg-[#C5D0B9]" />
+                  <div className="absolute right-[7%] top-[7%] h-[20%] w-[26%] rotate-[4deg] rounded-xl bg-[#C5D0B9]" />
+                  <div className="absolute left-[5%] bottom-[8%] h-[20%] w-[24%] rotate-[4deg] rounded-xl bg-[#C5D0B9]" />
+                  <div className="absolute right-[5%] bottom-[7%] h-[22%] w-[27%] rotate-[-5deg] rounded-xl bg-[#C5D0B9]" />
+                  <div className="absolute left-[38%] top-[5%] h-[14%] w-[19%] rounded-xl bg-[#D2D8C7]" />
+                  <div className="absolute left-[38%] bottom-[5%] h-[14%] w-[19%] rounded-xl bg-[#D2D8C7]" />
+
+                  {/* Roads and animated route */}
+                  <svg
+                    viewBox="0 0 600 375"
+                    className="absolute inset-0 h-full w-full"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <g stroke="#FFFFFF" strokeWidth="27">
+                      <path d="M-20 120 C120 80 180 170 290 160 S440 80 630 135" />
+                      <path d="M110 -20 C170 100 220 170 180 260 S230 350 260 400" />
+                      <path d="M470 -20 C390 90 430 190 500 400" />
+                    </g>
+
+                    <g stroke="#B8C0AF" strokeWidth="1.5" strokeDasharray="7 9">
+                      <path d="M-20 120 C120 80 180 170 290 160 S440 80 630 135" />
+                      <path d="M110 -20 C170 100 220 170 180 260 S230 350 260 400" />
+                      <path d="M470 -20 C390 90 430 190 500 400" />
+                    </g>
+
+                    <path
+                      className="pn-route"
+                      d="M90 285 C170 245 170 195 270 190 S370 225 445 125"
+                      stroke="#263CEB"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      strokeDasharray="9 10"
+                    />
+
+                    <circle cx="90" cy="285" r="7" fill="#263CEB" />
+                    <circle cx="445" cy="125" r="8" fill="#263CEB" />
+                  </svg>
+
+                  {/* Destination marker */}
+                  <div className="absolute left-[15%] top-[65%] z-10">
+                    <div className="relative flex h-12 w-12 items-center justify-center rounded-full border-[4px] border-white bg-[#263CEB] text-xl text-white shadow-xl">
+                      ⌖
+                      <span className="pn-ring absolute inset-0 rounded-full border-2 border-[#263CEB]" />
+                    </div>
+                  </div>
+
+                  {/* Illustrative parking symbols */}
+                  <div className="pn-marker absolute right-[20%] top-[23%] z-10">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-white bg-[#D9FF57] text-lg font-black text-[#17211B] shadow-lg">
+                      P
+                    </div>
+                  </div>
+
+                  <div
+                    className="pn-marker absolute left-[46%] top-[69%] z-10"
+                    style={{ animationDelay: '.8s' }}
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white bg-[#D9FF57] text-lg font-black text-[#17211B] shadow-lg">
+                      P
+                    </div>
+                  </div>
+
+                  {/* Destination label */}
+                  <div className="absolute left-4 top-4 z-20 rounded-xl bg-white px-4 py-3 shadow-lg">
+                    <p className="text-[9px] font-bold tracking-widest text-[#788276]">
+                      DESTINATION
+                    </p>
+                    <p className="mt-1 text-xs font-black text-[#17211B]">
+                      Your location
+                    </p>
+                  </div>
+
+                  <div className="absolute bottom-4 right-4 z-20 rounded-full bg-[#17211B] px-4 py-2 text-[9px] font-bold tracking-wider text-white">
+                    ILLUSTRATIVE MAP
+                  </div>
+                </div>
+
+                {/* Visual footer */}
+                <div className="relative z-10 mt-5 flex items-center justify-between gap-3">
+                  <p className="text-[10px] font-bold tracking-[0.16em] text-white/80">
+                    DISCOVER YOUR NEIGHBOURHOOD
+                  </p>
+                  <div className="flex items-center gap-1">
+                    <span className="h-1.5 w-8 rounded-full bg-[#D9FF57]" />
+                    <span className="h-1.5 w-3 rounded-full bg-white/30" />
+                    <span className="h-1.5 w-3 rounded-full bg-white/30" />
+                  </div>
+                </div>
+
+              </div>
+
+              {/* Lime corner accent */}
+              <div className="absolute -bottom-5 -left-5 -z-10 h-28 w-28 rounded-[2rem] bg-[#D9FF57]" />
+            </div>
+
+            {/* Side label */}
+            <div className="absolute -right-2 top-[44%] hidden rotate-90 text-[9px] font-black tracking-[0.3em] text-[#263CEB] sm:block">
+              PARKNEAR / DISCOVERY
+            </div>
+          </div>
         </div>
+      </div>
+
+      {/* Bottom colour signature */}
+      <div className="grid h-2 grid-cols-3">
+        <div className="bg-[#263CEB]" />
+        <div className="bg-[#D9FF57]" />
+        <div className="bg-[#17211B]" />
       </div>
     </section>
   );
