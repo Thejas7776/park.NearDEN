@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import dynamic from "next/dynamic";
 import BookingModal from "@/components/home/BookingModal";
+import ReportListingModal from "@/components/home/ReportListingModal";
 
 const ParkingMap = dynamic(
   () => import("@/components/home/ParkingMap"),
@@ -44,6 +45,8 @@ export default function ParkingSearch() {
   const [selectedListing, setSelectedListing] = useState<ParkingListing | null>(
     null
   );
+  const [reportingListing, setReportingListing] =
+    useState<ParkingListing | null>(null);
   const [locationStatus, setLocationStatus] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -411,13 +414,22 @@ export default function ParkingSearch() {
                           )}
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => setSelectedListing(listing)}
-                          className="rounded-xl bg-[#10251D] px-4 py-2 text-xs font-bold text-[#D9FF57] transition hover:bg-[#1B3C2F]"
-                        >
-                          Request Booking →
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setReportingListing(listing)}
+                            className="rounded-xl border border-[#DCE0E4] px-3 py-2 text-xs font-semibold text-[#68717D] transition hover:border-rose-300 hover:text-rose-700"
+                          >
+                            Report
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedListing(listing)}
+                            className="rounded-xl bg-[#10251D] px-4 py-2 text-xs font-bold text-[#D9FF57] transition hover:bg-[#1B3C2F]"
+                          >
+                            Request Booking →
+                          </button>
+                        </div>
                       </div>
                     </article>
                   ))}
@@ -432,6 +444,13 @@ export default function ParkingSearch() {
         <BookingModal
           listing={selectedListing}
           onClose={() => setSelectedListing(null)}
+        />
+      )}
+
+      {reportingListing && (
+        <ReportListingModal
+          listing={reportingListing}
+          onClose={() => setReportingListing(null)}
         />
       )}
     </section>

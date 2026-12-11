@@ -173,40 +173,52 @@ export async function GET(request: NextRequest) {
           listing.longitude
         );
 
-        return {
-          id: listing.id,
-          title: listing.title,
-          description: listing.description,
-          parkingType: listing.parkingType,
-          vehicleTypes: listing.vehicleTypes,
-          hourlyPrice:
-            listing.hourlyPrice !== null
-              ? Number(listing.hourlyPrice)
-              : null,
-          dailyPrice:
-            listing.dailyPrice !== null
-              ? Number(listing.dailyPrice)
-              : null,
-          distanceMeters: Math.round(distance),
-          actualDistance: distance,
-          location:
-            listing.approximateLatitude !== null &&
-              listing.approximateLongitude !== null
-              ? {
+        const approxLocation =
+          listing.approximateLatitude !== null &&
+          listing.approximateLongitude !== null
+            ? {
                 latitude: listing.approximateLatitude,
                 longitude: listing.approximateLongitude,
               }
-              : null,
-          locality: listing.locality?.name ?? null,
-          city: listing.city.name,
-          images: listing.images,
+            : (() => {
+                const approx = computeApproximateLocation(
+                  listing.latitude,
+                  listing.longitude,
+                  listing.id
+                );
+                return {
+                  latitude: approx.approximateLatitude,
+                  longitude: approx.approximateLongitude,
+                };
+              })();
+
+        return {
+          actualDistance: distance,
+          item: {
+            id: listing.id,
+            title: listing.title,
+            description: listing.description,
+            parkingType: listing.parkingType,
+            vehicleTypes: listing.vehicleTypes,
+            hourlyPrice:
+              listing.hourlyPrice !== null
+                ? Number(listing.hourlyPrice)
+                : null,
+            dailyPrice:
+              listing.dailyPrice !== null
+                ? Number(listing.dailyPrice)
+                : null,
+            distanceMeters: Math.round(distance),
+            location: approxLocation,
+            locality: listing.locality?.name ?? null,
+            city: listing.city.name,
+            images: listing.images,
+          },
         };
       })
-      .filter((listing) => listing.actualDistance <= radius)
-      .sort(
-        (a, b) => a.actualDistance - b.actualDistance
-      )
-      .map(({ actualDistance, ...listing }) => listing);
+      .filter((entry) => entry.actualDistance <= radius)
+      .sort((a, b) => a.actualDistance - b.actualDistance)
+      .map((entry) => entry.item);
 
     return NextResponse.json({
       success: true,

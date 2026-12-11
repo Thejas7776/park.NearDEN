@@ -157,7 +157,7 @@ export default async function MyListingsPage() {
                     <div>
                       <h3 className="text-xl font-black">{listing.title}</h3>
                       <p className="mt-2 text-sm text-gray-500">
-                        
+                        {listing.locality?.name ?? "Location not specified"}, {listing.city.name}
                       </p>
                     </div>
 

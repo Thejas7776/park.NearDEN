@@ -1,8 +1,17 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
+
+const LocationPickerMap = dynamic(() => import('./LocationPickerMap'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-[320px] items-center justify-center rounded-2xl bg-[#EEF1E9] text-sm text-[#778078]">
+      Loading map...
+    </div>
+  ),
+});
 
 type Locality = {
   id: string;
@@ -24,6 +33,7 @@ const initialForm = {
   description: '',
   parkingType: 'OPEN',
   vehicleTypes: [] as string[],
+  hourlyPrice: '',
   dailyPrice: '',
   exactAddress: '',
   cityId: '',
@@ -32,7 +42,12 @@ const initialForm = {
   longitude: '',
 };
 
-const vehicleOptions = ['BIKE', 'CAR', 'SUV', 'OTHER'];
+const vehicleOptions = [
+  { value: 'Two Wheeler', label: 'Bike' },
+  { value: 'Car', label: 'Car' },
+  { value: 'SUV', label: 'SUV' },
+  { value: 'Van', label: 'Van' },
+];
 
 const parkingTypes = [
   { value: 'OPEN', label: 'Open Parking' },
@@ -51,24 +66,8 @@ export default function ListingForm() {
   const [gettingLocation, setGettingLocation] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [message, setMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const [locationMessage, setLocationMessage] = useState("");
-
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    parkingType: "OPEN",
-    vehicleTypes: [] as string[],
-    hourlyPrice: "",
-    dailyPrice: "",
-    exactAddress: "",
-    cityId: "",
-    localityId: "",
-    latitude: "",
-    longitude: "",
-  });
-
-  // Load available cities.
   useEffect(() => {
     async function loadLocations() {
       try {
@@ -79,12 +78,19 @@ export default function ListingForm() {
           throw new Error(result.message || 'Unable to load locations.');
         }
 
-        setCities(result.cities ?? []);
+        const availableCities: City[] = result.cities ?? [];
+        setCities(availableCities);
+
+        const mysuru = availableCities.find(
+          (city) => city.name.toLowerCase() === 'mysuru'
+        );
+        const defaultCity = mysuru ?? availableCities[0];
+        if (defaultCity) {
+          setForm((prev) => ({ ...prev, cityId: defaultCity.id }));
+        }
       } catch (error) {
-        setMessage(
-          error instanceof Error
-            ? error.message
-            : 'Unable to load locations.'
+        setErrorMessage(
+          error instanceof Error ? error.message : 'Unable to load locations.'
         );
       } finally {
         setLoadingLocations(false);
@@ -94,14 +100,9 @@ export default function ListingForm() {
     loadLocations();
   }, []);
 
-  const selectedCity = cities.find(
-    (city) => city.id === form.cityId
-  );
+  const selectedCity = cities.find((city) => city.id === form.cityId);
 
-  function updateField(
-    field: keyof typeof initialForm,
-    value: string
-  ) {
+  function updateField(field: keyof typeof initialForm, value: string) {
     setForm((previous) => ({
       ...previous,
       [field]: value,
@@ -129,11 +130,12 @@ export default function ListingForm() {
 
   function getCurrentLocation() {
     if (!navigator.geolocation) {
-      setMessage('Your browser does not support location access.');
+      setErrorMessage('Your browser does not support location access.');
       return;
     }
 
     setGettingLocation(true);
+    setErrorMessage('');
     setMessage('');
 
     navigator.geolocation.getCurrentPosition(
@@ -145,15 +147,15 @@ export default function ListingForm() {
         }));
 
         setGettingLocation(false);
-        setMessage('Coordinates captured successfully.');
+        setMessage('Coordinates captured successfully. You can fine-tune the pin on the map.');
       },
       (error) => {
         setGettingLocation(false);
 
         if (error.code === error.PERMISSION_DENIED) {
-          setMessage('Location permission was denied. Please allow access.');
+          setErrorMessage('Location permission was denied. Please allow access.');
         } else {
-          setMessage('Unable to get your location. Please try again.');
+          setErrorMessage('Unable to get your location. Please try again.');
         }
       },
       {
@@ -164,9 +166,17 @@ export default function ListingForm() {
     );
   }
 
-  async function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>
-  ) {
+  function handleMapLocationChange(latitude: number, longitude: number) {
+    setForm((previous) => ({
+      ...previous,
+      latitude: latitude.toString(),
+      longitude: longitude.toString(),
+    }));
+    setMessage('Parking pin updated on map.');
+    setErrorMessage('');
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (submitting) {
@@ -175,6 +185,7 @@ export default function ListingForm() {
 
     setSubmitting(true);
     setMessage('');
+    setErrorMessage('');
     setErrors({});
 
     try {
@@ -186,9 +197,7 @@ export default function ListingForm() {
         body: JSON.stringify({
           ...form,
           localityId: form.localityId || undefined,
-          hourlyPrice: formData.hourlyPrice
-            ? Number(formData.hourlyPrice)
-            : null,
+          hourlyPrice: form.hourlyPrice ? Number(form.hourlyPrice) : null,
           dailyPrice: Number(form.dailyPrice),
           latitude: Number(form.latitude),
           longitude: Number(form.longitude),
@@ -207,49 +216,18 @@ export default function ListingForm() {
         );
       }
 
-      setMessage(
-        'Your parking space has been submitted for admin approval!'
-      );
+      setMessage('Your parking space has been submitted for admin approval!');
 
       setTimeout(() => {
         router.push('/dashboard/listings');
         router.refresh();
       }, 1200);
     } catch (error) {
-      setMessage(
+      setErrorMessage(
         error instanceof Error
           ? error.message
           : 'Something went wrong. Please try again.'
       );
-      if (!response.ok) {
-        setError(data.message || "Unable to submit your listing.");
-        return;
-      }
-
-      setMessage(data.message);
-
-      setFormData({
-        title: "",
-        description: "",
-        parkingType: "OPEN",
-        vehicleTypes: [],
-        hourlyPrice: "",
-        dailyPrice: "",
-        exactAddress: "",
-        cityId:
-          cities.find(
-            (city) => city.name.toLowerCase() === "mysuru"
-          )?.id ??
-          cities[0]?.id ??
-          "",
-        localityId: "",
-        latitude: "",
-        longitude: "",
-      });
-
-      setLocationMessage("");
-    } catch {
-      setError("Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -263,7 +241,7 @@ export default function ListingForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-8 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8"
+      className="mt-8 space-y-8 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8"
     >
       <div>
         <h2 className="text-xl font-bold text-gray-900">
@@ -276,9 +254,7 @@ export default function ListingForm() {
 
       {/* Parking title */}
       <div>
-        <label className={labelClass}>
-          Parking Title *
-        </label>
+        <label className={labelClass}>Parking Title *</label>
         <input
           required
           minLength={5}
@@ -299,17 +275,13 @@ export default function ListingForm() {
       <div>
         <label className={labelClass}>
           Description
-          <span className="ml-2 font-normal text-gray-400">
-            (Optional)
-          </span>
+          <span className="ml-2 font-normal text-gray-400">(Optional)</span>
         </label>
         <textarea
           rows={4}
           maxLength={1000}
           value={form.description}
-          onChange={(e) =>
-            updateField('description', e.target.value)
-          }
+          onChange={(e) => updateField('description', e.target.value)}
           placeholder="Describe your parking space, security, entrance, and other useful details..."
           className={inputClass}
         />
@@ -325,15 +297,11 @@ export default function ListingForm() {
 
       {/* Parking type */}
       <div>
-        <label className={labelClass}>
-          Parking Type *
-        </label>
+        <label className={labelClass}>Parking Type *</label>
         <select
           required
           value={form.parkingType}
-          onChange={(e) =>
-            updateField('parkingType', e.target.value)
-          }
+          onChange={(e) => updateField('parkingType', e.target.value)}
           className={inputClass}
         >
           {parkingTypes.map((type) => (
@@ -346,31 +314,24 @@ export default function ListingForm() {
 
       {/* Vehicle types */}
       <div>
-        <label className={labelClass}>
-          Which vehicles can park here? *
-        </label>
+        <label className={labelClass}>Which vehicles can park here? *</label>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {vehicleOptions.map((vehicle) => {
-            const selected = form.vehicleTypes.includes(vehicle);
+            const selected = form.vehicleTypes.includes(vehicle.value);
 
             return (
               <button
-                key={vehicle}
+                key={vehicle.value}
                 type="button"
-                onClick={() => toggleVehicle(vehicle)}
-                className={`rounded-xl border px-3 py-3 text-sm font-medium transition ${selected
+                onClick={() => toggleVehicle(vehicle.value)}
+                className={`rounded-xl border px-3 py-3 text-sm font-medium transition ${
+                  selected
                     ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
                     : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-300'
-                  }`}
+                }`}
               >
                 {selected ? '✓ ' : ''}
-                {vehicle === 'BIKE'
-                  ? 'Bike'
-                  : vehicle === 'CAR'
-                    ? 'Car'
-                    : vehicle === 'SUV'
-                      ? 'SUV'
-                      : 'Other'}
+                {vehicle.label}
               </button>
             );
           })}
@@ -382,36 +343,54 @@ export default function ListingForm() {
         ))}
       </div>
 
-      {/* Daily price */}
-      <div>
-        <label className={labelClass}>
-          Daily Parking Price (₹) *
-        </label>
-        <input
-          required
-          type="number"
-          min="1"
-          max="100000"
-          step="0.01"
-          value={form.dailyPrice}
-          onChange={(e) =>
-            updateField('dailyPrice', e.target.value)
-          }
-          placeholder="Example: 100"
-          className={inputClass}
-        />
-        {errors.dailyPrice?.map((error) => (
-          <p key={error} className="mt-1 text-sm text-red-600">
-            {error}
-          </p>
-        ))}
+      {/* Pricing */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className={labelClass}>Daily Parking Price (₹) *</label>
+          <input
+            required
+            type="number"
+            min="1"
+            max="100000"
+            step="0.01"
+            value={form.dailyPrice}
+            onChange={(e) => updateField('dailyPrice', e.target.value)}
+            placeholder="Example: 150"
+            className={inputClass}
+          />
+          {errors.dailyPrice?.map((error) => (
+            <p key={error} className="mt-1 text-sm text-red-600">
+              {error}
+            </p>
+          ))}
+        </div>
+
+        <div>
+          <label className={labelClass}>
+            Hourly Price (₹)
+            <span className="ml-2 font-normal text-gray-400">(Optional)</span>
+          </label>
+          <input
+            type="number"
+            min="1"
+            max="50000"
+            step="0.01"
+            value={form.hourlyPrice}
+            onChange={(e) => updateField('hourlyPrice', e.target.value)}
+            placeholder="Example: 30"
+            className={inputClass}
+          />
+          {errors.hourlyPrice?.map((error) => (
+            <p key={error} className="mt-1 text-sm text-red-600">
+              {error}
+            </p>
+          ))}
+        </div>
       </div>
 
       {/* City */}
       <div>
-        <label className={labelClass}>
-          City *
-        </label>
+        <label className={labelClass}>City *</label>
         <select
           required
           disabled={loadingLocations}
@@ -450,16 +429,12 @@ export default function ListingForm() {
       <div>
         <label className={labelClass}>
           Locality
-          <span className="ml-2 font-normal text-gray-400">
-            (Optional)
-          </span>
+          <span className="ml-2 font-normal text-gray-400">(Optional)</span>
         </label>
         <select
           disabled={!selectedCity}
           value={form.localityId}
-          onChange={(e) =>
-            updateField('localityId', e.target.value)
-          }
+          onChange={(e) => updateField('localityId', e.target.value)}
           className={inputClass}
         >
           <option value="">Select locality</option>
@@ -477,23 +452,56 @@ export default function ListingForm() {
         ))}
       </div>
 
+      {/* Location Capture & Map Picker */}
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className={labelClass}>Pin Parking Location *</label>
+          <button
+            type="button"
+            onClick={getCurrentLocation}
+            disabled={gettingLocation}
+            className="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60"
+          >
+            {gettingLocation ? 'Detecting GPS...' : '◎ Use Current Location'}
+          </button>
+        </div>
+
+        <p className="mt-1 text-xs text-gray-500">
+          Click on the map or drag the pin to mark your parking entrance.
+        </p>
+
+        <div className="mt-3">
+          <LocationPickerMap
+            latitude={form.latitude ? Number(form.latitude) : null}
+            longitude={form.longitude ? Number(form.longitude) : null}
+            onLocationChange={handleMapLocationChange}
+          />
+        </div>
+
+        {form.latitude && form.longitude && (
+          <p className="mt-2 text-xs font-medium text-emerald-700">
+            ✓ Selected coordinates: {Number(form.latitude).toFixed(6)},{' '}
+            {Number(form.longitude).toFixed(6)}
+          </p>
+        )}
+      </div>
+
       {/* Exact address */}
       <div>
-        <label className={labelClass}>
-          Complete Parking Address *
-        </label>
+        <label className={labelClass}>Complete Parking Address *</label>
         <textarea
           required
           minLength={10}
           maxLength={300}
           rows={3}
           value={form.exactAddress}
-          onChange={(e) =>
-            updateField('exactAddress', e.target.value)
-          }
-          placeholder="Enter the complete address of your parking space..."
+          onChange={(e) => updateField('exactAddress', e.target.value)}
+          placeholder="Enter house number, street, area and nearby landmark..."
           className={inputClass}
         />
+        <p className="mt-1 text-xs text-gray-400">
+          Your exact address stays private until a booking is confirmed.
+        </p>
         {errors.exactAddress?.map((error) => (
           <p key={error} className="mt-1 text-sm text-red-600">
             {error}
@@ -501,58 +509,19 @@ export default function ListingForm() {
         ))}
       </div>
 
-      {/* Step 5: Pricing */}
-      <section className={sectionClass}>
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#287D68]">
-          Step 05
-        </p>
-
-        <h2 className="mt-2 text-xl font-bold text-[#17202B]">
-          Set your daily price
-        </h2>
-
-        <p className="mt-1 text-sm text-[#78818D]">
-          Choose how much you want to charge per day.
-        </p>
-
-        <div className="mt-6">
-          <label className="text-sm font-semibold text-[#303A46]">
-            Daily price
-          </label>
-
-          <div className="mt-2 flex items-center rounded-xl border border-[#E4E7EC] bg-white px-4 focus-within:border-[#287D68] focus-within:ring-2 focus-within:ring-[#287D68]/10">
-            <span className="text-lg font-semibold text-[#287D68]">
-              ₹
-            </span>
-
-            <input
-              type="number"
-              name="dailyPrice"
-              value={formData.dailyPrice}
-              onChange={handleChange}
-              placeholder="150"
-              min="1"
-              max="100000"
-              className="w-full bg-transparent px-3 py-4 text-lg font-semibold text-[#17202B] outline-none"
-              required
-            />
-
-            <span className="text-sm text-[#929AA4]">
-              / day
-            </span>
-          </div>
+      {errorMessage && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {errorMessage}
         </div>
+      )}
 
-        <p className="mt-3 text-xs text-gray-500">
-          Your browser may ask for permission to access your location.
-        </p>
-      </div>
-
-      {/* Response message */}
       {message && (
         <div
           role="status"
-          className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
         >
           {message}
         </div>
@@ -562,7 +531,13 @@ export default function ListingForm() {
       <div className="border-t border-gray-100 pt-6">
         <button
           type="submit"
-          disabled={submitting || loadingLocations}
+          disabled={
+            submitting ||
+            loadingLocations ||
+            !form.cityId ||
+            !form.latitude ||
+            !form.longitude
+          }
           className="w-full rounded-xl bg-emerald-700 px-6 py-4 font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting
@@ -571,8 +546,8 @@ export default function ListingForm() {
         </button>
 
         <p className="mt-3 text-center text-xs text-gray-400">
-          Your listing will be reviewed by an admin before appearing
-          in parking searches.
+          Your listing will be reviewed by an admin before appearing in parking
+          searches.
         </p>
       </div>
     </form>
