@@ -1,10 +1,9 @@
-
-import Link from "next/link";
+export const instant = false;
 import { requireUser } from "@/lib/auth/require-user";
 import { prisma } from "@/lib/prisma";
-import LogoutButton from "@/components/auth/LogoutButton";
+import DashboardExperience from "@/components/dashboard/DashboardExperience";
 
-export const instant = false;
+
 
 export default async function DashboardPage() {
   const user = await requireUser();
@@ -45,49 +44,44 @@ export default async function DashboardPage() {
         orderBy: { createdAt: "desc" },
       }),
     ]);
+  const listings = await prisma.parkingListing.findMany({
+    where: {
+      homeownerId: user.id,
+    },
+    include: {
+      locality: true,
+      city: true,
+      images: {
+        orderBy: {
+          displayOrder: "asc",
+        },
+        take: 1,
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
 
-  const firstName =
-    user.fullName.trim().split(/\s+/)[0] || "Homeowner";
+  const approved = listings.filter(
+    (item) => item.status === "APPROVED"
+  ).length;
 
-  const attention = rejected + paused;
+  const pending = listings.filter(
+    (item) => item.status === "PENDING"
+  ).length;
+
+  const rejected = listings.filter(
+    (item) => item.status === "REJECTED"
+  ).length;
+
+  const paused = listings.filter(
+    (item) => item.status === "PAUSED"
+  ).length;
+
   const drafts = listings.filter(
     (item) => item.status === "DRAFT"
   ).length;
-
-  const statusStyle: Record<string, string> = {
-    APPROVED: "bg-[#DDF5E5] text-[#17633A]",
-    PENDING: "bg-[#FFF1D6] text-[#95600B]",
-    REJECTED: "bg-[#FFE4E0] text-[#A83225]",
-    PAUSED: "bg-[#ECEFEA] text-[#59645C]",
-    DRAFT: "bg-[#E7EDFF] text-[#3B54A2]",
-  };
-
-  const stats = [
-    {
-      label: "My spaces",
-      value: total,
-      description: "Total parking listings",
-      icon: "⌂",
-      color: "bg-[#E9F1E9]",
-    },
-    {
-      label: "Live spaces",
-      value: approved,
-      description: "Visible to drivers",
-      icon: "✓",
-      color: "bg-[#E2F5E8]",
-    },
-    {
-      label: "In review",
-      value: pending,
-      description: "Waiting for approval",
-      icon: "◷",
-      color: "bg-[#FFF1D6]",
-    },
-  ];
-
-  const progress =
-    total > 0 ? Math.round((approved / total) * 100) : 0;
 
   return (
     <main className="min-h-screen bg-[#F5F7F1] text-[#17251D] lg:flex">
@@ -543,5 +537,21 @@ export default async function DashboardPage() {
         </footer>
       </section>
     </main>
+    <DashboardExperience
+      firstName={user.fullName.split(" ")[0]}
+      total={listings.length}
+      approved={approved}
+      pending={pending}
+      rejected={rejected}
+      paused={paused}
+      drafts={drafts}
+     listings={listings.map((item) => ({
+  ...item,
+  createdAt: item.createdAt.toISOString(),
+  updatedAt: item.updatedAt.toISOString(),
+  hourlyPrice: item.hourlyPrice?.toNumber() ?? null,
+  dailyPrice: item.dailyPrice?.toNumber() ?? null,
+}))}
+    />
   );
 }
