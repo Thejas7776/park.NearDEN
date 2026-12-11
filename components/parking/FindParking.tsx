@@ -3,6 +3,8 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import BookingModal from "@/components/home/BookingModal";
+import ReportListingModal from "@/components/home/ReportListingModal";
 
 
 const ParkingMap = dynamic(
@@ -51,6 +53,11 @@ export default function FindParking() {
   const [detecting, setDetecting] = useState(false);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [selectedListing, setSelectedListing] = useState<ParkingListing | null>(
+    null
+  );
+  const [reportingListing, setReportingListing] =
+    useState<ParkingListing | null>(null);
 
   function detectLocation() {
     if (!navigator.geolocation) {
@@ -262,14 +269,33 @@ export default function FindParking() {
                       {listing.vehicleTypes.join(" · ")}
                     </p>
 
-                    <div className="mt-2 flex gap-4 text-sm font-semibold text-[#173F34]">
-                      {listing.hourlyPrice !== null && (
-                        <span>₹{listing.hourlyPrice}/hour</span>
-                      )}
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex gap-4 text-sm font-semibold text-[#173F34]">
+                        {listing.hourlyPrice !== null && (
+                          <span>₹{listing.hourlyPrice}/hour</span>
+                        )}
 
-                      {listing.dailyPrice !== null && (
-                        <span>₹{listing.dailyPrice}/day</span>
-                      )}
+                        {listing.dailyPrice !== null && (
+                          <span>₹{listing.dailyPrice}/day</span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setReportingListing(listing)}
+                          className="rounded-xl border border-[#D9DED8] px-3 py-2 text-xs font-semibold text-[#69756E] transition hover:border-rose-300 hover:text-rose-700"
+                        >
+                          Report
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedListing(listing)}
+                          className="rounded-xl bg-[#173F34] px-4 py-2 text-xs font-bold text-[#D9FF57] transition hover:bg-[#245B49]"
+                        >
+                          Request Booking →
+                        </button>
+                      </div>
                     </div>
                   </article>
                 ))}
@@ -278,6 +304,20 @@ export default function FindParking() {
           </section>
         )}
       </div>
+
+      {selectedListing && (
+        <BookingModal
+          listing={selectedListing}
+          onClose={() => setSelectedListing(null)}
+        />
+      )}
+
+      {reportingListing && (
+        <ReportListingModal
+          listing={reportingListing}
+          onClose={() => setReportingListing(null)}
+        />
+      )}
     </main>
   );
 }

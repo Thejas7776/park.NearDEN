@@ -3,7 +3,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+type AuthUser = {
+  id: string;
+  fullName: string;
+  email: string;
+  isAdmin: boolean;
+};
 
 const navigation = [
   { label: "Home", href: "/" },
@@ -14,6 +21,23 @@ const navigation = [
 export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.authenticated && data.user) {
+          setUser(data.user);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -80,8 +104,8 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={`relative rounded-full px-5 py-3 text-[13px] font-semibold transition-all duration-300 ${active
-                    ? "bg-[#789200] text-[#111111] shadow-none"
-                    : "text-[#111111] hover:bg-black/[0.05] hover:text-[#944999] hover:shadow-[0_0_20px_rgba(255,255,255,0.05)]"
+                    ? "bg-[#D9FF57] text-[#071B17] shadow-none"
+                    : "text-[#C2D0C9] hover:bg-white/[0.07] hover:text-white hover:shadow-[0_0_20px_rgba(255,255,255,0.05)]"
                   }`}
               >
                 {item.label}
@@ -95,26 +119,58 @@ export default function Navbar() {
 
         {/* RIGHT ACTIONS */}
         <div className="relative z-10 flex items-center gap-3">
-          <Link
-            href="/login"
-            className="group hidden items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-[13px] font-bold text-white transition-all duration-300 hover:border-[#D9FF57]/50 hover:bg-white/[0.06] sm:flex"
-          >
-            Sign in
-            <span className="transition-transform duration-300 group-hover:translate-x-1">
-              ↗
-            </span>
-          </Link>
+          {user ? (
+            <>
+              {user.isAdmin && (
+                <Link
+                  href="/admin"
+                  className="hidden items-center rounded-full border border-[#D9FF57]/40 px-4 py-2.5 text-[12px] font-bold text-[#D9FF57] transition hover:bg-[#D9FF57]/10 sm:flex"
+                >
+                  Admin
+                </Link>
+              )}
+              <Link
+                href="/dashboard/bookings"
+                className="group hidden items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-[13px] font-bold text-white transition-all duration-300 hover:border-[#D9FF57]/50 hover:bg-white/[0.06] sm:flex"
+              >
+                Bookings
+              </Link>
+              <Link
+                href="/dashboard"
+                className="group relative hidden items-center gap-2 overflow-hidden rounded-full bg-[#D9FF57] px-5 py-2.5 text-[13px] font-black text-[#071B17] shadow-[0_5px_20px_rgba(217,255,87,0.12)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(217,255,87,0.3)] sm:flex"
+              >
+                <span className="relative z-10">
+                  {user.fullName.trim().split(/\s+/)[0] || "Dashboard"}
+                </span>
+                <span className="relative z-10 text-base transition-transform duration-300 group-hover:translate-x-1">
+                  →
+                </span>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="group hidden items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-[13px] font-bold text-white transition-all duration-300 hover:border-[#D9FF57]/50 hover:bg-white/[0.06] sm:flex"
+              >
+                Sign in
+                <span className="transition-transform duration-300 group-hover:translate-x-1">
+                  ↗
+                </span>
+              </Link>
 
-          <Link
-            href="/login"
-            className="group relative hidden items-center gap-2 overflow-hidden rounded-full bg-[#789200] px-5 py-3 text-[13px] font-white text-[#22222] shadow-[0_5px_20px_rgba(217,255,87,0.12)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(217,255,87,0.3)] sm:flex"
-          >
-            <span className="relative z-10">Get Started</span>
-            <span className="relative z-10 text-base transition-transform duration-300 group-hover:translate-x-1">
-              →
-            </span>
-            <span className="absolute inset-0 -translate-x-full bg-white/30 transition-transform duration-500 group-hover:translate-x-0" />
-          </Link>
+              <Link
+                href="/login"
+                className="group relative hidden items-center gap-2 overflow-hidden rounded-full bg-[#D9FF57] px-5 py-3 text-[13px] font-black text-[#071B17] shadow-[0_5px_20px_rgba(217,255,87,0.12)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(217,255,87,0.3)] sm:flex"
+              >
+                <span className="relative z-10">Get Started</span>
+                <span className="relative z-10 text-base transition-transform duration-300 group-hover:translate-x-1">
+                  →
+                </span>
+                <span className="absolute inset-0 -translate-x-full bg-white/30 transition-transform duration-500 group-hover:translate-x-0" />
+              </Link>
+            </>
+          )}
 
           {/* MOBILE MENU BUTTON */}
           <button
@@ -171,23 +227,47 @@ export default function Navbar() {
             ))}
 
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
-              <Link
-                href="/login"
-                tabIndex={menuOpen ? 0 : -1}
-                onClick={() => setMenuOpen(false)}
-                className="rounded-xl border border-white/15 py-3 text-center text-sm font-bold text-white transition hover:bg-white/10"
-              >
-                Sign in
-              </Link>
+              {user ? (
+                <>
+                  <Link
+                    href="/dashboard/bookings"
+                    tabIndex={menuOpen ? 0 : -1}
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-xl border border-white/15 py-3 text-center text-sm font-bold text-white transition hover:bg-white/10"
+                  >
+                    Bookings
+                  </Link>
 
-              <Link
-                href="/login"
-                tabIndex={menuOpen ? 0 : -1}
-                onClick={() => setMenuOpen(false)}
-                className="rounded-xl bg-[#D9FF57] py-3 text-center text-sm font-black text-[#071B17] transition hover:bg-white"
-              >
-                Get Started →
-              </Link>
+                  <Link
+                    href={user.isAdmin ? "/admin" : "/dashboard"}
+                    tabIndex={menuOpen ? 0 : -1}
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-xl bg-[#D9FF57] py-3 text-center text-sm font-black text-[#071B17] transition hover:bg-white"
+                  >
+                    {user.isAdmin ? "Admin →" : "Dashboard →"}
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    tabIndex={menuOpen ? 0 : -1}
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-xl border border-white/15 py-3 text-center text-sm font-bold text-white transition hover:bg-white/10"
+                  >
+                    Sign in
+                  </Link>
+
+                  <Link
+                    href="/login"
+                    tabIndex={menuOpen ? 0 : -1}
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-xl bg-[#D9FF57] py-3 text-center text-sm font-black text-[#071B17] transition hover:bg-white"
+                  >
+                    Get Started →
+                  </Link>
+                </>
+              )}
             </div>
 
             <p className="pb-1 pt-4 text-center text-[9px] font-semibold tracking-[2px] text-[#718B7F]">

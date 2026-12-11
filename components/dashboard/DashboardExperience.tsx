@@ -26,6 +26,8 @@ type DashboardExperienceProps = {
   rejected: number;
   paused: number;
   drafts: number;
+  pendingBookings?: number;
+  isAdmin?: boolean;
   listings: ParkingListing[];
 };
 
@@ -73,6 +75,8 @@ export default function DashboardExperience({
   rejected = 0,
   paused = 0,
   drafts = 0,
+  pendingBookings = 0,
+  isAdmin = false,
   listings = [],
 }: DashboardExperienceProps) {
   const attention = rejected + paused;
@@ -100,7 +104,26 @@ export default function DashboardExperience({
             </div>
           </Link>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/dashboard/bookings"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#DCE4D7] bg-[#F5F7F2] px-4 py-2.5 text-xs font-bold text-[#173B2B] transition hover:bg-[#E7EFE1]"
+            >
+              Bookings
+              {pendingBookings > 0 && (
+                <span className="rounded-full bg-[#173B2B] px-2 py-0.5 text-[10px] font-black text-[#D9FF57]">
+                  {pendingBookings}
+                </span>
+              )}
+            </Link>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="inline-flex items-center rounded-xl bg-[#263CEB] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#1D30C7]"
+              >
+                Admin
+              </Link>
+            )}
             <div className="hidden text-right sm:block">
               <p className="text-xs font-bold">Welcome back</p>
               <p className="text-[10px] text-[#879487]">{firstName}</p>
