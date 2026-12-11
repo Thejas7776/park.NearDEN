@@ -62,7 +62,7 @@ export default function Navbar() {
           <div className="leading-none">
             <div className="text-[19px] font-black tracking-[-0.8px] sm:text-[21px]">
               PARK.<span className="text-[#789200]">NearDEN🏡</span>
-              
+
             </div>
             <p className="mt-1.5 text-[8px] font-bold tracking-[3px] text-[#8FA69A]">
               YOUR SPACE. YOUR WAY.
@@ -79,11 +79,10 @@ export default function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative rounded-full px-5 py-3 text-[13px] font-semibold transition-all duration-300 ${
-                  active
-  ? "bg-[#789200] text-[#111111] shadow-none"
-  : "text-[#111111] hover:bg-black/[0.05] hover:text-[#944999] hover:shadow-[0_0_20px_rgba(255,255,255,0.05)]"
-                }`}
+                className={`relative rounded-full px-5 py-3 text-[13px] font-semibold transition-all duration-300 ${active
+                    ? "bg-[#789200] text-[#111111] shadow-none"
+                    : "text-[#111111] hover:bg-black/[0.05] hover:text-[#944999] hover:shadow-[0_0_20px_rgba(255,255,255,0.05)]"
+                  }`}
               >
                 {item.label}
                 {item.label === "Find Parking" && !active && (
@@ -127,19 +126,16 @@ export default function Navbar() {
           >
             <div className="flex w-5 flex-col gap-[5px]">
               <span
-                className={`h-0.5 w-full rounded-full bg-[#D9FF57] transition-all duration-300 ${
-                  menuOpen ? "translate-y-[7px] rotate-45" : ""
-                }`}
+                className={`h-0.5 w-full rounded-full bg-[#D9FF57] transition-all duration-300 ${menuOpen ? "translate-y-[7px] rotate-45" : ""
+                  }`}
               />
               <span
-                className={`h-0.5 w-full rounded-full bg-white transition-all duration-300 ${
-                  menuOpen ? "opacity-0" : ""
-                }`}
+                className={`h-0.5 w-full rounded-full bg-white transition-all duration-300 ${menuOpen ? "opacity-0" : ""
+                  }`}
               />
               <span
-                className={`h-0.5 w-full rounded-full bg-[#D9FF57] transition-all duration-300 ${
-                  menuOpen ? "-translate-y-[7px] -rotate-45" : ""
-                }`}
+                className={`h-0.5 w-full rounded-full bg-[#D9FF57] transition-all duration-300 ${menuOpen ? "-translate-y-[7px] -rotate-45" : ""
+                  }`}
               />
             </div>
           </button>
@@ -147,11 +143,10 @@ export default function Navbar() {
 
         {/* MOBILE MENU */}
         <div
-          className={`absolute left-0 right-0 top-[calc(100%+10px)] z-50 overflow-hidden rounded-2xl border border-white/10 bg-[#071B17]/[98%] shadow-[0_20px_50px_rgba(0,0,0,0.4)] backdrop-blur-2xl transition-all duration-300 lg:hidden ${
-            menuOpen
+          className={`absolute left-0 right-0 top-[calc(100%+10px)] z-50 overflow-hidden rounded-2xl border border-white/10 bg-[#071B17]/[98%] shadow-[0_20px_50px_rgba(0,0,0,0.4)] backdrop-blur-2xl transition-all duration-300 lg:hidden ${menuOpen
               ? "visible translate-y-0 opacity-100"
               : "invisible -translate-y-3 opacity-0"
-          }`}
+            }`}
           aria-hidden={!menuOpen}
         >
           <div className="p-3">
@@ -165,11 +160,10 @@ export default function Navbar() {
                 href={item.href}
                 tabIndex={menuOpen ? 0 : -1}
                 onClick={() => setMenuOpen(false)}
-                className={`mb-1 flex items-center justify-between rounded-xl px-4 py-4 text-sm font-semibold transition ${
-                  isActive(item.href)
+                className={`mb-1 flex items-center justify-between rounded-xl px-4 py-4 text-sm font-semibold transition ${isActive(item.href)
                     ? "bg-[#D9FF57] text-[#071B17]"
                     : "text-[#C2D0C9] hover:bg-white/[0.07] hover:text-white"
-                }`}
+                  }`}
               >
                 {item.label}
                 <span>↗</span>

@@ -52,6 +52,23 @@ export default function ListingForm() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [message, setMessage] = useState('');
 
+  const [locationMessage, setLocationMessage] = useState("");
+
+  const [formData, setFormData] = useState({
+    title: "",
+    description: "",
+    parkingType: "OPEN",
+    vehicleTypes: [] as string[],
+    hourlyPrice: "",
+    dailyPrice: "",
+    exactAddress: "",
+    cityId: "",
+    localityId: "",
+    latitude: "",
+    longitude: "",
+  });
+
+  // Load available cities.
   useEffect(() => {
     async function loadLocations() {
       try {
@@ -169,6 +186,9 @@ export default function ListingForm() {
         body: JSON.stringify({
           ...form,
           localityId: form.localityId || undefined,
+          hourlyPrice: formData.hourlyPrice
+            ? Number(formData.hourlyPrice)
+            : null,
           dailyPrice: Number(form.dailyPrice),
           latitude: Number(form.latitude),
           longitude: Number(form.longitude),
@@ -201,6 +221,35 @@ export default function ListingForm() {
           ? error.message
           : 'Something went wrong. Please try again.'
       );
+      if (!response.ok) {
+        setError(data.message || "Unable to submit your listing.");
+        return;
+      }
+
+      setMessage(data.message);
+
+      setFormData({
+        title: "",
+        description: "",
+        parkingType: "OPEN",
+        vehicleTypes: [],
+        hourlyPrice: "",
+        dailyPrice: "",
+        exactAddress: "",
+        cityId:
+          cities.find(
+            (city) => city.name.toLowerCase() === "mysuru"
+          )?.id ??
+          cities[0]?.id ??
+          "",
+        localityId: "",
+        latitude: "",
+        longitude: "",
+      });
+
+      setLocationMessage("");
+    } catch {
+      setError("Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -309,11 +358,10 @@ export default function ListingForm() {
                 key={vehicle}
                 type="button"
                 onClick={() => toggleVehicle(vehicle)}
-                className={`rounded-xl border px-3 py-3 text-sm font-medium transition ${
-                  selected
+                className={`rounded-xl border px-3 py-3 text-sm font-medium transition ${selected
                     ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
                     : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-300'
-                }`}
+                  }`}
               >
                 {selected ? '✓ ' : ''}
                 {vehicle === 'BIKE'
@@ -453,73 +501,45 @@ export default function ListingForm() {
         ))}
       </div>
 
-      {/* Coordinates */}
-      <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5">
-        <h3 className="font-semibold text-gray-900">
-          Parking Location Coordinates
-        </h3>
-        <p className="mt-1 text-sm text-gray-500">
-          Stand near your parking space and capture its location.
+      {/* Step 5: Pricing */}
+      <section className={sectionClass}>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#287D68]">
+          Step 05
         </p>
 
-        <button
-          type="button"
-          onClick={getCurrentLocation}
-          disabled={gettingLocation}
-          className="mt-4 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {gettingLocation
-            ? 'Getting location...'
-            : '◎ Use My Current Location'}
-        </button>
+        <h2 className="mt-2 text-xl font-bold text-[#17202B]">
+          Set your daily price
+        </h2>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className={labelClass}>
-              Latitude *
-            </label>
-            <input
-              required
-              type="number"
-              step="any"
-              min="-90"
-              max="90"
-              value={form.latitude}
-              onChange={(e) =>
-                updateField('latitude', e.target.value)
-              }
-              placeholder="Latitude"
-              className={inputClass}
-            />
-            {errors.latitude?.map((error) => (
-              <p key={error} className="mt-1 text-sm text-red-600">
-                {error}
-              </p>
-            ))}
-          </div>
+        <p className="mt-1 text-sm text-[#78818D]">
+          Choose how much you want to charge per day.
+        </p>
 
-          <div>
-            <label className={labelClass}>
-              Longitude *
-            </label>
+        <div className="mt-6">
+          <label className="text-sm font-semibold text-[#303A46]">
+            Daily price
+          </label>
+
+          <div className="mt-2 flex items-center rounded-xl border border-[#E4E7EC] bg-white px-4 focus-within:border-[#287D68] focus-within:ring-2 focus-within:ring-[#287D68]/10">
+            <span className="text-lg font-semibold text-[#287D68]">
+              ₹
+            </span>
+
             <input
-              required
               type="number"
-              step="any"
-              min="-180"
-              max="180"
-              value={form.longitude}
-              onChange={(e) =>
-                updateField('longitude', e.target.value)
-              }
-              placeholder="Longitude"
-              className={inputClass}
+              name="dailyPrice"
+              value={formData.dailyPrice}
+              onChange={handleChange}
+              placeholder="150"
+              min="1"
+              max="100000"
+              className="w-full bg-transparent px-3 py-4 text-lg font-semibold text-[#17202B] outline-none"
+              required
             />
-            {errors.longitude?.map((error) => (
-              <p key={error} className="mt-1 text-sm text-red-600">
-                {error}
-              </p>
-            ))}
+
+            <span className="text-sm text-[#929AA4]">
+              / day
+            </span>
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { computeApproximateLocation } from "@/lib/parking-utils";
 
 
 function calculateDistance(
@@ -19,8 +20,8 @@ function calculateDistance(
   const a =
     Math.sin(latitudeDifference / 2) ** 2 +
     Math.cos(toRadians(lat1)) *
-      Math.cos(toRadians(lat2)) *
-      Math.sin(longitudeDifference / 2) ** 2;
+    Math.cos(toRadians(lat2)) *
+    Math.sin(longitudeDifference / 2) ** 2;
 
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
@@ -28,12 +29,19 @@ function calculateDistance(
 }
 
 export async function GET(request: NextRequest) {
-  
-    const searchParams = request.nextUrl.searchParams;
-try {
+
+  const searchParams = request.nextUrl.searchParams;
+  try {
     const latitude = Number(searchParams.get("latitude"));
     const longitude = Number(searchParams.get("longitude"));
     const radius = Number(searchParams.get("radius") ?? 200);
+    const parkingType = searchParams.get("parkingType") || undefined;
+    const vehicleType = searchParams.get("vehicleType") || undefined;
+    const maxDailyPriceParam = searchParams.get("maxDailyPrice");
+    const maxDailyPrice =
+      maxDailyPriceParam !== null && maxDailyPriceParam !== ""
+        ? Number(maxDailyPriceParam)
+        : undefined;
 
     // Validate coordinates.
     if (
@@ -66,6 +74,24 @@ try {
       );
     }
 
+    const validParkingTypes = ["OPEN", "COVERED", "GARAGE", "PRIVATE_SLOT"];
+    if (parkingType && !validParkingTypes.includes(parkingType)) {
+      return NextResponse.json(
+        { error: "Invalid parking type filter." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      maxDailyPrice !== undefined &&
+      (!Number.isFinite(maxDailyPrice) || maxDailyPrice <= 0)
+    ) {
+      return NextResponse.json(
+        { error: "Max daily price filter must be a positive number." },
+        { status: 400 }
+      );
+    }
+
     // Calculate a bounding box to reduce database candidates.
     const latitudeDifference = radius / 111320;
 
@@ -80,6 +106,21 @@ try {
     const listings = await prisma.parkingListing.findMany({
       where: {
         status: "APPROVED",
+        ...(parkingType
+          ? {
+            parkingType: parkingType as
+              | "OPEN"
+              | "COVERED"
+              | "GARAGE"
+              | "PRIVATE_SLOT",
+          }
+          : {}),
+        ...(vehicleType
+          ? { vehicleTypes: { has: vehicleType } }
+          : {}),
+        ...(maxDailyPrice !== undefined
+          ? { dailyPrice: { lte: maxDailyPrice } }
+          : {}),
         latitude: {
           gte: latitude - latitudeDifference,
           lte: latitude + latitudeDifference,
@@ -132,37 +173,40 @@ try {
           listing.longitude
         );
 
-        return { listing, distance };
-      })
-      .filter(({ distance }) => distance <= radius)
-      .sort((a, b) => a.distance - b.distance)
-      .map(({ listing, distance }) => ({
-        id: listing.id,
-        title: listing.title,
-        description: listing.description,
-        parkingType: listing.parkingType,
-        vehicleTypes: listing.vehicleTypes,
-        hourlyPrice:
-          listing.hourlyPrice !== null
-            ? Number(listing.hourlyPrice)
-            : null,
-        dailyPrice:
-          listing.dailyPrice !== null
-            ? Number(listing.dailyPrice)
-            : null,
-        distanceMeters: Math.round(distance),
-        location:
-          listing.approximateLatitude !== null &&
-          listing.approximateLongitude !== null
-            ? {
+        return {
+          id: listing.id,
+          title: listing.title,
+          description: listing.description,
+          parkingType: listing.parkingType,
+          vehicleTypes: listing.vehicleTypes,
+          hourlyPrice:
+            listing.hourlyPrice !== null
+              ? Number(listing.hourlyPrice)
+              : null,
+          dailyPrice:
+            listing.dailyPrice !== null
+              ? Number(listing.dailyPrice)
+              : null,
+          distanceMeters: Math.round(distance),
+          actualDistance: distance,
+          location:
+            listing.approximateLatitude !== null &&
+              listing.approximateLongitude !== null
+              ? {
                 latitude: listing.approximateLatitude,
                 longitude: listing.approximateLongitude,
               }
-            : null,
-        locality: listing.locality?.name ?? null,
-        city: listing.city.name,
-        images: listing.images,
-      }));
+              : null,
+          locality: listing.locality?.name ?? null,
+          city: listing.city.name,
+          images: listing.images,
+        };
+      })
+      .filter((listing) => listing.actualDistance <= radius)
+      .sort(
+        (a, b) => a.actualDistance - b.actualDistance
+      )
+      .map(({ actualDistance, ...listing }) => listing);
 
     return NextResponse.json({
       success: true,
