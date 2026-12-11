@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import dynamic from "next/dynamic";
+import BookingModal from "@/components/home/BookingModal";
 
 const ParkingMap = dynamic(
   () => import("@/components/home/ParkingMap"),
@@ -18,7 +19,7 @@ type ParkingListing = {
   hourlyPrice: number | null;
   dailyPrice: number | null;
   distanceMeters: number;
-  locality: string;
+  locality: string | null;
   city: string;
   images: {
     imageUrl: string;
@@ -37,6 +38,12 @@ export default function ParkingSearch() {
   } | null>(null);
 
   const [radius, setRadius] = useState('200');
+  const [parkingTypeFilter, setParkingTypeFilter] = useState('');
+  const [vehicleTypeFilter, setVehicleTypeFilter] = useState('');
+  const [maxDailyPrice, setMaxDailyPrice] = useState('');
+  const [selectedListing, setSelectedListing] = useState<ParkingListing | null>(
+    null
+  );
   const [locationStatus, setLocationStatus] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -99,6 +106,16 @@ export default function ParkingSearch() {
         longitude: String(coordinates.longitude),
         radius,
       });
+
+      if (parkingTypeFilter) {
+        params.set('parkingType', parkingTypeFilter);
+      }
+      if (vehicleTypeFilter) {
+        params.set('vehicleType', vehicleTypeFilter);
+      }
+      if (maxDailyPrice && Number(maxDailyPrice) > 0) {
+        params.set('maxDailyPrice', maxDailyPrice);
+      }
 
       const response = await fetch(
         `/api/parking/nearby?${params.toString()}`
@@ -216,6 +233,68 @@ export default function ParkingSearch() {
             </p>
           </div>
 
+          <div className="mt-6 grid gap-3 border-t border-[#ECEEE6] pt-6 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor="filter-parking-type"
+                className="mb-1.5 block text-xs font-semibold text-[#535D67]"
+              >
+                Parking type
+              </label>
+              <select
+                id="filter-parking-type"
+                value={parkingTypeFilter}
+                onChange={(event) => setParkingTypeFilter(event.target.value)}
+                className="w-full rounded-xl border border-[#DCE0E4] bg-[#F8F9F5] px-3 py-2.5 text-sm text-[#111713] outline-none focus:border-[#263CEB]"
+              >
+                <option value="">All types</option>
+                <option value="OPEN">Open Parking</option>
+                <option value="COVERED">Covered Parking</option>
+                <option value="GARAGE">Private Garage</option>
+                <option value="PRIVATE_SLOT">Private Slot</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="filter-vehicle-type"
+                className="mb-1.5 block text-xs font-semibold text-[#535D67]"
+              >
+                Vehicle type
+              </label>
+              <select
+                id="filter-vehicle-type"
+                value={vehicleTypeFilter}
+                onChange={(event) => setVehicleTypeFilter(event.target.value)}
+                className="w-full rounded-xl border border-[#DCE0E4] bg-[#F8F9F5] px-3 py-2.5 text-sm text-[#111713] outline-none focus:border-[#263CEB]"
+              >
+                <option value="">All vehicles</option>
+                <option value="Two Wheeler">Bike / Two Wheeler</option>
+                <option value="Car">Car</option>
+                <option value="SUV">SUV</option>
+                <option value="Van">Van</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="filter-max-price"
+                className="mb-1.5 block text-xs font-semibold text-[#535D67]"
+              >
+                Max daily price (₹)
+              </label>
+              <input
+                id="filter-max-price"
+                type="number"
+                min="1"
+                placeholder="Any budget"
+                value={maxDailyPrice}
+                onChange={(event) => setMaxDailyPrice(event.target.value)}
+                className="w-full rounded-xl border border-[#DCE0E4] bg-[#F8F9F5] px-3 py-2.5 text-sm text-[#111713] outline-none focus:border-[#263CEB]"
+              />
+            </div>
+          </div>
+
           {error && (
             <p className="mt-4 text-sm text-red-600" role="alert">
               {error}
@@ -293,7 +372,7 @@ export default function ParkingSearch() {
                       </div>
 
                       <p className="mt-2 text-sm text-[#747D87]">
-                        {listing.locality}, {listing.city}
+                        {listing.locality ?? 'Nearby area'}, {listing.city}
                       </p>
 
                       {listing.description && (
@@ -317,18 +396,28 @@ export default function ParkingSearch() {
                         ))}
                       </div>
 
-                      <div className="mt-4 flex gap-4 border-t border-[#E8EAEC] pt-4 text-sm">
-                        {listing.hourlyPrice !== null && (
-                          <span className="font-semibold text-[#111713]">
-                            ₹{listing.hourlyPrice}/hour
-                          </span>
-                        )}
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EAEC] pt-4 text-sm">
+                        <div className="flex gap-4">
+                          {listing.hourlyPrice !== null && (
+                            <span className="font-semibold text-[#111713]">
+                              ₹{listing.hourlyPrice}/hour
+                            </span>
+                          )}
 
-                        {listing.dailyPrice !== null && (
-                          <span className="font-semibold text-[#111713]">
-                            ₹{listing.dailyPrice}/day
-                          </span>
-                        )}
+                          {listing.dailyPrice !== null && (
+                            <span className="font-semibold text-[#111713]">
+                              ₹{listing.dailyPrice}/day
+                            </span>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedListing(listing)}
+                          className="rounded-xl bg-[#10251D] px-4 py-2 text-xs font-bold text-[#D9FF57] transition hover:bg-[#1B3C2F]"
+                        >
+                          Request Booking →
+                        </button>
                       </div>
                     </article>
                   ))}
@@ -338,6 +427,13 @@ export default function ParkingSearch() {
           </div>
         )}
       </div>
+
+      {selectedListing && (
+        <BookingModal
+          listing={selectedListing}
+          onClose={() => setSelectedListing(null)}
+        />
+      )}
     </section>
   );
 }

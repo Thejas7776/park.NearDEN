@@ -20,6 +20,13 @@ export const createListingSchema = z.object({
     .array(z.string())
     .min(1, "Select at least one vehicle type"),
 
+  hourlyPrice: z.coerce
+    .number()
+    .positive("Hourly price must be greater than zero")
+    .max(50000, "Hourly price is too high")
+    .optional()
+    .nullable(),
+
   dailyPrice: z.coerce
     .number()
     .positive("Daily price must be greater than zero")
@@ -41,4 +48,28 @@ export const createListingSchema = z.object({
   longitude: z.coerce.number().min(-180).max(180),
 });
 
+export const updateListingSchema = z
+  .object({
+    status: z.enum(["APPROVED", "PAUSED"]).optional(),
+    dailyPrice: z.coerce
+      .number()
+      .positive("Daily price must be greater than zero")
+      .max(100000, "Daily price is too high")
+      .optional(),
+    hourlyPrice: z.coerce
+      .number()
+      .positive("Hourly price must be greater than zero")
+      .max(50000, "Hourly price is too high")
+      .nullable()
+      .optional(),
+  })
+  .refine(
+    (data) =>
+      data.status !== undefined ||
+      data.dailyPrice !== undefined ||
+      data.hourlyPrice !== undefined,
+    { message: "Provide at least one field to update" }
+  );
+
 export type CreateListingInput = z.infer<typeof createListingSchema>;
+export type UpdateListingInput = z.infer<typeof updateListingSchema>;

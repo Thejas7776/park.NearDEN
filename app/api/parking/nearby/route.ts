@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { computeApproximateLocation } from "@/lib/parking-utils";
 
 
 function calculateDistance(
@@ -34,6 +35,13 @@ try {
     const latitude = Number(searchParams.get("latitude"));
     const longitude = Number(searchParams.get("longitude"));
     const radius = Number(searchParams.get("radius") ?? 200);
+    const parkingType = searchParams.get("parkingType") || undefined;
+    const vehicleType = searchParams.get("vehicleType") || undefined;
+    const maxDailyPriceParam = searchParams.get("maxDailyPrice");
+    const maxDailyPrice =
+      maxDailyPriceParam !== null && maxDailyPriceParam !== ""
+        ? Number(maxDailyPriceParam)
+        : undefined;
 
     // Validate coordinates.
     if (
@@ -66,6 +74,24 @@ try {
       );
     }
 
+    const validParkingTypes = ["OPEN", "COVERED", "GARAGE", "PRIVATE_SLOT"];
+    if (parkingType && !validParkingTypes.includes(parkingType)) {
+      return NextResponse.json(
+        { error: "Invalid parking type filter." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      maxDailyPrice !== undefined &&
+      (!Number.isFinite(maxDailyPrice) || maxDailyPrice <= 0)
+    ) {
+      return NextResponse.json(
+        { error: "Max daily price filter must be a positive number." },
+        { status: 400 }
+      );
+    }
+
     // Calculate a bounding box to reduce database candidates.
     const latitudeDifference = radius / 111320;
 
@@ -80,6 +106,21 @@ try {
     const listings = await prisma.parkingListing.findMany({
       where: {
         status: "APPROVED",
+        ...(parkingType
+          ? {
+              parkingType: parkingType as
+                | "OPEN"
+                | "COVERED"
+                | "GARAGE"
+                | "PRIVATE_SLOT",
+            }
+          : {}),
+        ...(vehicleType
+          ? { vehicleTypes: { has: vehicleType } }
+          : {}),
+        ...(maxDailyPrice !== undefined
+          ? { dailyPrice: { lte: maxDailyPrice } }
+          : {}),
         latitude: {
           gte: latitude - latitudeDifference,
           lte: latitude + latitudeDifference,
@@ -132,40 +173,52 @@ try {
           listing.longitude
         );
 
+        const approxLocation =
+          listing.approximateLatitude !== null &&
+          listing.approximateLongitude !== null
+            ? {
+                latitude: listing.approximateLatitude,
+                longitude: listing.approximateLongitude,
+              }
+            : (() => {
+                const approx = computeApproximateLocation(
+                  listing.latitude,
+                  listing.longitude,
+                  listing.id
+                );
+                return {
+                  latitude: approx.approximateLatitude,
+                  longitude: approx.approximateLongitude,
+                };
+              })();
+
         return {
-          id: listing.id,
-          title: listing.title,
-          description: listing.description,
-          parkingType: listing.parkingType,
-          vehicleTypes: listing.vehicleTypes,
-          hourlyPrice:
-            listing.hourlyPrice !== null
-              ? Number(listing.hourlyPrice)
-              : null,
-          dailyPrice:
-            listing.dailyPrice !== null
-              ? Number(listing.dailyPrice)
-              : null,
-          distanceMeters: Math.round(distance),
           actualDistance: distance,
-          location:
-            listing.approximateLatitude !== null &&
-            listing.approximateLongitude !== null
-              ? {
-                  latitude: listing.approximateLatitude,
-                  longitude: listing.approximateLongitude,
-                }
-              : null,
-          locality: listing.locality?.name ?? null,
-          city: listing.city.name,
-          images: listing.images,
+          item: {
+            id: listing.id,
+            title: listing.title,
+            description: listing.description,
+            parkingType: listing.parkingType,
+            vehicleTypes: listing.vehicleTypes,
+            hourlyPrice:
+              listing.hourlyPrice !== null
+                ? Number(listing.hourlyPrice)
+                : null,
+            dailyPrice:
+              listing.dailyPrice !== null
+                ? Number(listing.dailyPrice)
+                : null,
+            distanceMeters: Math.round(distance),
+            location: approxLocation,
+            locality: listing.locality?.name ?? null,
+            city: listing.city.name,
+            images: listing.images,
+          },
         };
       })
-      .filter((listing) => listing.actualDistance <= radius)
-      .sort(
-        (a, b) => a.actualDistance - b.actualDistance
-      )
-      .map(({ actualDistance, ...listing }) => listing);
+      .filter((entry) => entry.actualDistance <= radius)
+      .sort((a, b) => a.actualDistance - b.actualDistance)
+      .map((entry) => entry.item);
 
     return NextResponse.json({
       success: true,

@@ -69,6 +69,7 @@ export default function ListingForm() {
     description: "",
     parkingType: "OPEN",
     vehicleTypes: [] as string[],
+    hourlyPrice: "",
     dailyPrice: "",
     exactAddress: "",
     cityId: "",
@@ -219,6 +220,9 @@ export default function ListingForm() {
         body: JSON.stringify({
           ...formData,
           localityId: formData.localityId || undefined,
+          hourlyPrice: formData.hourlyPrice
+            ? Number(formData.hourlyPrice)
+            : null,
           dailyPrice: Number(formData.dailyPrice),
           latitude: Number(formData.latitude),
           longitude: Number(formData.longitude),
@@ -239,6 +243,7 @@ export default function ListingForm() {
         description: "",
         parkingType: "OPEN",
         vehicleTypes: [],
+        hourlyPrice: "",
         dailyPrice: "",
         exactAddress: "",
         cityId:
@@ -633,38 +638,70 @@ export default function ListingForm() {
         </p>
 
         <h2 className="mt-2 text-xl font-bold text-[#17202B]">
-          Set your daily price
+          Set your parking rates
         </h2>
 
         <p className="mt-1 text-sm text-[#78818D]">
-          Choose how much you want to charge per day.
+          Set your daily rate and optionally an hourly rate for short stays.
         </p>
 
-        <div className="mt-6">
-          <label className="text-sm font-semibold text-[#303A46]">
-            Daily price
-          </label>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="text-sm font-semibold text-[#303A46]">
+              Daily price
+            </label>
 
-          <div className="mt-2 flex items-center rounded-xl border border-[#E4E7EC] bg-white px-4 focus-within:border-[#287D68] focus-within:ring-2 focus-within:ring-[#287D68]/10">
-            <span className="text-lg font-semibold text-[#287D68]">
-              ₹
-            </span>
+            <div className="mt-2 flex items-center rounded-xl border border-[#E4E7EC] bg-white px-4 focus-within:border-[#287D68] focus-within:ring-2 focus-within:ring-[#287D68]/10">
+              <span className="text-lg font-semibold text-[#287D68]">
+                ₹
+              </span>
 
-            <input
-              type="number"
-              name="dailyPrice"
-              value={formData.dailyPrice}
-              onChange={handleChange}
-              placeholder="150"
-              min="1"
-              max="100000"
-              className="w-full bg-transparent px-3 py-4 text-lg font-semibold text-[#17202B] outline-none"
-              required
-            />
+              <input
+                type="number"
+                name="dailyPrice"
+                value={formData.dailyPrice}
+                onChange={handleChange}
+                placeholder="150"
+                min="1"
+                max="100000"
+                className="w-full bg-transparent px-3 py-4 text-lg font-semibold text-[#17202B] outline-none"
+                required
+              />
 
-            <span className="text-sm text-[#929AA4]">
-              / day
-            </span>
+              <span className="text-sm text-[#929AA4]">
+                / day
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-sm font-semibold text-[#303A46]">
+              Hourly price
+              <span className="ml-2 font-normal text-[#929AA4]">
+                (Optional)
+              </span>
+            </label>
+
+            <div className="mt-2 flex items-center rounded-xl border border-[#E4E7EC] bg-white px-4 focus-within:border-[#287D68] focus-within:ring-2 focus-within:ring-[#287D68]/10">
+              <span className="text-lg font-semibold text-[#287D68]">
+                ₹
+              </span>
+
+              <input
+                type="number"
+                name="hourlyPrice"
+                value={formData.hourlyPrice}
+                onChange={handleChange}
+                placeholder="30"
+                min="1"
+                max="50000"
+                className="w-full bg-transparent px-3 py-4 text-lg font-semibold text-[#17202B] outline-none"
+              />
+
+              <span className="text-sm text-[#929AA4]">
+                / hr
+              </span>
+            </div>
           </div>
         </div>
 

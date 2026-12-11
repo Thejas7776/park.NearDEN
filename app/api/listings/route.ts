@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createListingSchema } from "@/lib/validations/listing";
+import { computeApproximateLocation } from "@/lib/parking-utils";
 
 export const instant = false;
 
@@ -68,6 +69,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const approx = computeApproximateLocation(data.latitude, data.longitude);
+
     // 5. Create the parking listing.
     const listing = await prisma.parkingListing.create({
       data: {
@@ -78,16 +81,20 @@ export async function POST(request: NextRequest) {
         description: data.description || null,
         parkingType: data.parkingType,
         vehicleTypes: data.vehicleTypes,
+        hourlyPrice: data.hourlyPrice ?? null,
         dailyPrice: data.dailyPrice,
         exactAddress: data.exactAddress,
         latitude: data.latitude,
         longitude: data.longitude,
+        approximateLatitude: approx.approximateLatitude,
+        approximateLongitude: approx.approximateLongitude,
         status: "PENDING",
       },
       select: {
         id: true,
         title: true,
         status: true,
+        hourlyPrice: true,
         dailyPrice: true,
         createdAt: true,
       },

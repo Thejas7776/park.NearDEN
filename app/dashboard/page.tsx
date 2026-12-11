@@ -9,7 +9,7 @@ export const instant = false;
 export default async function DashboardPage() {
   const user = await requireUser();
 
-  const [total, approved, pending, rejected, paused, listings] =
+  const [total, approved, pending, rejected, paused, pendingBookings, listings] =
     await Promise.all([
       prisma.parkingListing.count({
         where: { homeownerId: user.id },
@@ -25,6 +25,12 @@ export default async function DashboardPage() {
       }),
       prisma.parkingListing.count({
         where: { homeownerId: user.id, status: "PAUSED" },
+      }),
+      prisma.booking.count({
+        where: {
+          listing: { homeownerId: user.id },
+          status: "PENDING",
+        },
       }),
       prisma.parkingListing.findMany({
         where: { homeownerId: user.id },
@@ -132,6 +138,21 @@ export default async function DashboardPage() {
             >
               <span className="text-lg">＋</span>
               Add a space
+            </Link>
+
+            <Link
+              href="/dashboard/bookings"
+              className="flex shrink-0 items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-sm font-medium text-[#B5C7BA] transition duration-300 hover:translate-x-1 hover:bg-white/10 hover:text-white"
+            >
+              <span className="flex items-center gap-3">
+                <span className="text-lg">◷</span>
+                Bookings
+              </span>
+              {pendingBookings > 0 && (
+                <span className="rounded-full bg-[#D9FF57] px-2 py-0.5 text-[10px] font-black text-[#10251D]">
+                  {pendingBookings}
+                </span>
+              )}
             </Link>
 
             <Link
@@ -452,10 +473,9 @@ export default async function DashboardPage() {
                     )}
 
                     <span
-                      className={`absolute right-4 top-4 rounded-full px-3 py-2 text-[10px] font-black uppercase tracking-wider ${
-                        statusStyle[listing.status] ||
+                      className={`absolute right-4 top-4 rounded-full px-3 py-2 text-[10px] font-black uppercase tracking-wider ${statusStyle[listing.status] ||
                         "bg-gray-100 text-gray-700"
-                      }`}
+                        }`}
                     >
                       {listing.status.replaceAll("_", " ")}
                     </span>

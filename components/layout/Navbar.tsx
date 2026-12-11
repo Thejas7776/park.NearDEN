@@ -1,5 +1,47 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
+import { getCurrentUser } from "@/lib/auth/session";
+
+async function NavbarAuthAction() {
+  const user = await getCurrentUser();
+
+  if (user) {
+    const firstName = user.fullName.trim().split(/\s+/)[0] || "Account";
+
+    return (
+      <div className="flex items-center gap-2.5">
+        <Link
+          href="/dashboard/bookings"
+          className="hidden rounded-xl border border-white/15 px-4 py-2.5 text-xs font-bold text-[#B9C9C2] transition hover:border-[#E8C989]/50 hover:text-[#E8C989] sm:inline-flex"
+        >
+          Bookings
+        </Link>
+        <Link
+          href="/dashboard"
+          className="group inline-flex items-center gap-2 rounded-xl border border-[#E8C989]/30 bg-[#E8C989]/10 px-4 py-2.5 text-sm font-bold text-[#E8C989] transition duration-300 hover:-translate-y-0.5 hover:border-[#E8C989] hover:bg-[#E8C989] hover:text-[#10251E]"
+        >
+          {firstName}
+          <span className="transition-transform duration-300 group-hover:translate-x-1">
+            →
+          </span>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      href="/login"
+      className="group inline-flex items-center gap-2 rounded-xl border border-[#E8C989]/30 bg-[#E8C989]/10 px-5 py-3 text-sm font-bold text-[#E8C989] transition duration-300 hover:-translate-y-0.5 hover:border-[#E8C989] hover:bg-[#E8C989] hover:text-[#10251E] hover:shadow-[0_8px_25px_rgba(232,201,137,0.15)]"
+    >
+      Get Started
+      <span className="transition-transform duration-300 group-hover:translate-x-1">
+        →
+      </span>
+    </Link>
+  );
+}
 
 export default function Navbar() {
   return (
@@ -46,16 +88,19 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Login */}
-        <Link
-          href="/login"
-          className="group inline-flex items-center gap-2 rounded-xl border border-[#E8C989]/30 bg-[#E8C989]/10 px-5 py-3 text-sm font-bold text-[#E8C989] transition duration-300 hover:-translate-y-0.5 hover:border-[#E8C989] hover:bg-[#E8C989] hover:text-[#10251E] hover:shadow-[0_8px_25px_rgba(232,201,137,0.15)]"
+        {/* Auth / Dashboard */}
+        <Suspense
+          fallback={
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E8C989]/30 bg-[#E8C989]/10 px-5 py-3 text-sm font-bold text-[#E8C989]"
+            >
+              Get Started →
+            </Link>
+          }
         >
-          Get Started
-          <span className="transition-transform duration-300 group-hover:translate-x-1">
-            →
-          </span>
-        </Link>
+          <NavbarAuthAction />
+        </Suspense>
       </nav>
     </header>
   );

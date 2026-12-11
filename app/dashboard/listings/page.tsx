@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth/require-user";
 import { prisma } from "@/lib/prisma";
 import LogoutButton from "@/components/auth/LogoutButton";
+import ListingCardActions from "@/components/listings/ListingCardActions";
 
 export const instant = false;
 
@@ -20,6 +21,13 @@ export default async function MyListingsPage() {
           displayOrder: "asc",
         },
         take: 1,
+      },
+      _count: {
+        select: {
+          bookings: {
+            where: { status: "PENDING" },
+          },
+        },
       },
     },
     orderBy: {
@@ -41,6 +49,9 @@ export default async function MyListingsPage() {
           <div className="flex items-center gap-4">
             <Link href="/dashboard" className="text-sm text-white/70 hover:text-white">
               Dashboard
+            </Link>
+            <Link href="/dashboard/bookings" className="text-sm text-white/70 hover:text-white">
+              Bookings
             </Link>
             <LogoutButton />
           </div>
@@ -160,11 +171,20 @@ export default async function MyListingsPage() {
                       {listing.parkingType.replace("_", " ")}
                     </span>
                     <span className="font-bold">
+                      {listing.hourlyPrice
+                        ? `₹${Number(listing.hourlyPrice)}/hr · `
+                        : ""}
                       {listing.dailyPrice
                         ? `₹${Number(listing.dailyPrice)}/day`
                         : "Price not set"}
                     </span>
                   </div>
+
+                  <ListingCardActions
+                    listingId={listing.id}
+                    status={listing.status}
+                    pendingBookingsCount={listing._count.bookings}
+                  />
                 </div>
               </article>
             ))}
