@@ -17,7 +17,7 @@ export const registerSchema = z.object({
 
   password: z
     .string()
-    .min(12, "Password must contain at least 12 characters")
+    .min(10, "Password must contain at least 10 characters")
     .max(128, "Password cannot exceed 128 characters"),
 
   phone: z

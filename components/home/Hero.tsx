@@ -1,13 +1,34 @@
 
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function Hero() {
+  const router = useRouter();
+
   const heroRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+
+  async function handleAction(destination: string) {
+    try {
+      const response = await fetch('/api/auth/me', {
+        method: 'GET',
+        cache: 'no-store',
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.authenticated) {
+        router.push(destination);
+      } else {
+        router.push(`/login?next=${encodeURIComponent(destination)}`);
+      }
+    } catch {
+      router.push(`/login?next=${encodeURIComponent(destination)}`);
+    }
+  }
 
   useEffect(() => {
     const element = heroRef.current;
@@ -110,37 +131,36 @@ export default function Hero() {
           {/* LEFT: Editorial content */}
           <div className="relative z-10">
             <div className={`mb-6 flex items-center gap-3 ${visible ? 'pn-reveal' : 'opacity-0'}`}>
-              <span className="h-3 w-3 rotate-45 bg-[#263CEB]" />
-              <span className="text-[11px] font-black uppercase tracking-[0.22em] text-[#263CEB]">
+              <span className="h-3 w-3 rotate-45 bg-[#789200]" />
+              <span className="text-[11px] font-black uppercase tracking-[0.22em] text-[#789200]">
                 PARKING, WITHOUT THE HUNT
               </span>
             </div>
 
             {/* City pride message */}
-            <div className={`mb-8 max-w-xl border-l-[5px] border-[#D9FF57] bg-[#172B23] px-5 py-5 shadow-[0_12px_30px_rgba(23,43,35,0.10)] sm:px-6 ${visible ? 'pn-reveal pn-stagger-1' : 'opacity-0'}`}>
-              <p className="text-[10px] font-black uppercase tracking-[0.24em] text-[#D9FF57]">
+            <div className={`mb-8 max-w-xl border-l-[5px] border-[#789200] bg-[#17224] px-5 py-5 shadow-[0_12px_30px_rgba(23,43,35,0.10)] sm:px-6 ${visible ? 'pn-reveal pn-stagger-1' : 'opacity-0'}`}>
+              <p className="text-[10px] font-black uppercase tracking-[0.24em] text-[#944C00]">
                 🌿 A CITY WE LOVE
               </p>
 
-              <h2 className="mt-1 text-xl font-black tracking-tight text-green-100 sm:text-2xl">
+              <h2 className="mt-1 text-xl font-black tracking-tight text-green-900 sm:text-2xl">
                 Mysuru, Cleanest city in India.!
               </h2>
 
               <div className="mt-3 max-w-md text-sm leading-6 text-[#789289] sm:text-base text-style-italic">
-  <p>Lets make our city cleaner, together.</p>
+                <p>Lets make our city cleaner, together.</p>
 
-  <p className="mt-1">
-    Find parking nearby, keep roads clear, reduce traffic,
-    and make our neighbourhoods more beautiful.
-  </p>
-</div>
-
+                <p className="mt-1">
+                  Find parking nearby, keep roads clear, reduce traffic,
+                  and make our neighbourhoods more beautiful.
+                </p>
+              </div>
             </div>
 
             <h1 className={`max-w-[720px] text-[clamp(4rem,8.2vw,8.5rem)] font-black leading-[0.83] tracking-[-0.09em] ${visible ? 'pn-reveal pn-stagger-2' : 'opacity-0'}`}>
               PARKING
               <br />
-              <span className="relative inline-block text-[#263CEB]">
+              <span className="relative inline-block text-[#789200]">
                 IS
                 <span className="absolute -bottom-2 left-0 h-[7px] w-full bg-[#D9FF57]" />
               </span>
@@ -151,7 +171,7 @@ export default function Hero() {
             </h1>
 
             <div className={`mt-9 flex max-w-lg gap-4 ${visible ? 'pn-reveal pn-stagger-3' : 'opacity-0'}`}>
-              <div className="mt-1 w-1 shrink-0 bg-[#D9FF57]" />
+              <div className="mt-1 w-1 shrink-0 bg-[#789200]" />
               <p className="text-base leading-8 text-[#59615B] sm:text-lg">
                 Discover private parking spaces around your destination.
                 Find a nearby spot shared by someone in your neighbourhood.
@@ -161,7 +181,7 @@ export default function Hero() {
             <div className="mt-14 flex items-center gap-5 border-t border-[#D7D8CE] pt-6">
               <div className="flex items-center gap-1">
                 <span className="h-2 w-2 rounded-full bg-[#263CEB]" />
-                <span className="h-2 w-2 rounded-full bg-[#D9FF57]" />
+                <span className="h-2 w-2 rounded-full bg-[#789200]" />
                 <span className="h-2 w-2 rounded-full bg-[#18211C]" />
               </div>
               <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#777F76]">
@@ -177,27 +197,29 @@ export default function Hero() {
             onMouseLeave={resetTilt}
             style={{ perspective: '1200px' }}
           >
-            {/* ACTION BUTTONS - ABOVE BLUE CARD */}
+            {/* ACTION BUTTONS */}
             <div className="mb-6 flex flex-wrap justify-end gap-3">
-              <Link
-                href="#find-parking"
-                className="group inline-flex items-center gap-3 rounded-full bg-[#263CEB] px-6 py-3.5 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-[#1729C5] hover:shadow-[0_14px_35px_rgba(38,60,235,.25)]"
+              <button
+                type="button"
+                onClick={() => handleAction('/find-parking')}
+                className="group inline-flex items-center gap-3 rounded-full bg-[#789208] px-6 py-3.5 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-[#111111] hover:shadow-[0_14px_35px_rgba(38,60,235,.25)]"
               >
                 Find parking
                 <span className="text-lg transition-transform duration-300 group-hover:translate-x-1">
                   ↗
                 </span>
-              </Link>
+              </button>
 
-              <Link
-                href="#list-space"
-                className="group inline-flex items-center gap-3 rounded-full border-2 border-[#18211C] bg-[#F4F2E9] px-6 py-3.5 text-sm font-bold text-[#111713] transition-all duration-300 hover:-translate-y-1 hover:bg-[#D9FF57]"
+              <button
+                type="button"
+                onClick={() => handleAction('/dashboard/listings/new')}
+                className="group inline-flex items-center gap-3 rounded-full border-2 border-[#18211C] bg-[#F4F2E9] px-6 py-3.5 text-sm font-bold text-[#111713] transition-all duration-300 hover:-translate-y-1 hover:bg-[#789200]"
               >
                 Share your space
                 <span className="text-lg transition-transform duration-300 group-hover:translate-x-1">
                   →
                 </span>
-              </Link>
+              </button>
             </div>
 
             <div
@@ -207,7 +229,7 @@ export default function Hero() {
               }}
             >
               {/* Main visual */}
-              <div className="relative min-h-[490px] overflow-hidden rounded-[2rem] bg-[#263CEB] p-4 shadow-[0_35px_80px_rgba(38,60,235,.18)] sm:min-h-[570px] sm:p-7">
+              <div className="relative min-h-[490px] overflow-hidden rounded-[2rem] bg-[#789201] p-4 shadow-[0_35px_80px_rgba(38,60,235,.18)] sm:min-h-[570px] sm:p-7">
 
                 <div className="pointer-events-none absolute -right-4 -top-16 text-[17rem] font-black leading-none tracking-[-0.12em] text-white/[0.055]">
                   P
@@ -215,7 +237,7 @@ export default function Hero() {
 
                 <div className="relative z-10 flex items-start justify-between">
                   <div>
-                    <p className="text-[10px] font-bold tracking-[0.22em] text-[#D9FF57]">
+                    <p className="text-[10px] font-bold tracking-[0.22em] text-[#263CEB]">
                       YOUR NEXT PARKING SPOT
                     </p>
                     <h2 className="mt-3 text-2xl font-bold leading-tight text-white sm:text-3xl">

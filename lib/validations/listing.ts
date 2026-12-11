@@ -2,12 +2,14 @@
 import { z } from "zod";
 
 export const createListingSchema = z.object({
+  // Generated automatically by the application.
   title: z
     .string()
     .trim()
-    .min(5, "Title must contain at least 5 characters")
+    .min(5, "Parking title is required")
     .max(100, "Title cannot exceed 100 characters"),
 
+  // Optional: homeowners don't need to write a description.
   description: z
     .string()
     .trim()
@@ -33,7 +35,6 @@ export const createListingSchema = z.object({
 
   cityId: z.string().min(1, "Select a city"),
 
-  // Locality is optional because GPS coordinates identify the location.
   localityId: z.string().optional(),
 
   latitude: z.coerce.number().min(-90).max(90),

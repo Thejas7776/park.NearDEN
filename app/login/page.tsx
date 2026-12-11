@@ -35,7 +35,19 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/dashboard");
+      // Redirect to the page requested before login.
+      const params = new URLSearchParams(window.location.search);
+      const requestedPath = params.get("next");
+
+      // Prevent external redirects.
+      const redirectPath =
+        requestedPath &&
+        requestedPath.startsWith("/") &&
+        !requestedPath.startsWith("//")
+          ? requestedPath
+          : "/dashboard";
+
+      router.push(redirectPath);
       router.refresh();
     } catch {
       setError("Unable to connect. Please try again.");
@@ -64,7 +76,10 @@ export default function LoginPage() {
 
         <form onSubmit={handleLogin} className="mt-8 space-y-5">
           <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-medium text-[#15191F]">
+            <label
+              htmlFor="email"
+              className="mb-2 block text-sm font-medium text-[#15191F]"
+            >
               Email address
             </label>
 
@@ -82,7 +97,10 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-medium text-[#15191F]">
+            <label
+              htmlFor="password"
+              className="mb-2 block text-sm font-medium text-[#15191F]"
+            >
               Password
             </label>
 
@@ -116,7 +134,10 @@ export default function LoginPage() {
 
         <p className="mt-6 text-center text-sm text-[#68717D]">
           Dont have an account?{" "}
-          <Link href="/register" className="font-semibold text-[#C58B60] hover:underline">
+          <Link
+            href="/register"
+            className="font-semibold text-[#C58B60] hover:underline"
+          >
             Create an account
           </Link>
         </p>
