@@ -69,6 +69,7 @@ export default function ParkingMap({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
+  const initialCenterRef = useRef<[number, number]>([latitude, longitude]);
 
   // Initialize the map exactly once per mounted component.
   useEffect(() => {
@@ -79,7 +80,7 @@ export default function ParkingMap({
     }
 
     const map = L.map(container, {
-      center: [latitude, longitude],
+      center: initialCenterRef.current,
       zoom: 16,
       scrollWheelZoom: true,
     });

@@ -132,40 +132,37 @@ try {
           listing.longitude
         );
 
-        return {
-          id: listing.id,
-          title: listing.title,
-          description: listing.description,
-          parkingType: listing.parkingType,
-          vehicleTypes: listing.vehicleTypes,
-          hourlyPrice:
-            listing.hourlyPrice !== null
-              ? Number(listing.hourlyPrice)
-              : null,
-          dailyPrice:
-            listing.dailyPrice !== null
-              ? Number(listing.dailyPrice)
-              : null,
-          distanceMeters: Math.round(distance),
-          actualDistance: distance,
-          location:
-            listing.approximateLatitude !== null &&
-            listing.approximateLongitude !== null
-              ? {
-                  latitude: listing.approximateLatitude,
-                  longitude: listing.approximateLongitude,
-                }
-              : null,
-          locality: listing.locality?.name ?? null,
-          city: listing.city.name,
-          images: listing.images,
-        };
+        return { listing, distance };
       })
-      .filter((listing) => listing.actualDistance <= radius)
-      .sort(
-        (a, b) => a.actualDistance - b.actualDistance
-      )
-      .map(({ actualDistance, ...listing }) => listing);
+      .filter(({ distance }) => distance <= radius)
+      .sort((a, b) => a.distance - b.distance)
+      .map(({ listing, distance }) => ({
+        id: listing.id,
+        title: listing.title,
+        description: listing.description,
+        parkingType: listing.parkingType,
+        vehicleTypes: listing.vehicleTypes,
+        hourlyPrice:
+          listing.hourlyPrice !== null
+            ? Number(listing.hourlyPrice)
+            : null,
+        dailyPrice:
+          listing.dailyPrice !== null
+            ? Number(listing.dailyPrice)
+            : null,
+        distanceMeters: Math.round(distance),
+        location:
+          listing.approximateLatitude !== null &&
+          listing.approximateLongitude !== null
+            ? {
+                latitude: listing.approximateLatitude,
+                longitude: listing.approximateLongitude,
+              }
+            : null,
+        locality: listing.locality?.name ?? null,
+        city: listing.city.name,
+        images: listing.images,
+      }));
 
     return NextResponse.json({
       success: true,

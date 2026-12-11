@@ -19,7 +19,7 @@ export const createListingSchema = z.object({
   parkingType: z.enum(["OPEN", "COVERED", "GARAGE", "PRIVATE_SLOT"]),
 
   vehicleTypes: z
-    .array(z.string())
+    .array(z.enum(["BIKE", "CAR", "SUV", "OTHER"]))
     .min(1, "Select at least one vehicle type"),
 
   dailyPrice: z.coerce

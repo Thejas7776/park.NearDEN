@@ -152,6 +152,10 @@ export default function ListingForm() {
   ) {
     event.preventDefault();
 
+    if (submitting) {
+      return;
+    }
+
     setSubmitting(true);
     setMessage('');
     setErrors({});
