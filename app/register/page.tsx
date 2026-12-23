@@ -52,8 +52,8 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F5F6F7] px-5 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-[#DCE0E4] bg-white p-8 shadow-sm">
+    <main className="flex min-h-dvh items-center justify-center bg-[#F5F6F7] px-4 py-8 sm:px-5 sm:py-12">
+      <div className="w-full max-w-md rounded-2xl border border-[#DCE0E4] bg-white p-6 shadow-sm sm:p-8">
         <Link
           href="/"
           className="text-2xl font-black tracking-tight text-[#15191F]"

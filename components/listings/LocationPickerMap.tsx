@@ -92,7 +92,7 @@ export default function LocationPickerMap({
         center={defaultCenter}
         zoom={13}
         scrollWheelZoom
-        className="h-[350px] w-full"
+        className="h-[250px] w-full sm:h-[350px]"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

@@ -39,6 +39,17 @@ export default function Navbar() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(`${href}/`);
@@ -58,9 +69,9 @@ export default function Navbar() {
         <Link
           href="/"
           onClick={() => setMenuOpen(false)}
-          className="group relative z-10 flex shrink-0 items-center gap-3"
+          className="group relative z-10 flex min-w-0 shrink items-center gap-2.5 sm:gap-3"
         >
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-[15px] bg-[#D9FF10] shadow-[0_0_25px_rgba(120,146,135,0.15)] transition-all duration-500 group-hover:rotate-[-8deg] group-hover:scale-100 group-hover:shadow-[0_0_30px_rgba(120,146,135,0.4)]">
+          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#D9FF10] shadow-[0_0_25px_rgba(120,146,135,0.15)] transition-all duration-500 group-hover:rotate-[-8deg] group-hover:scale-100 group-hover:shadow-[0_0_30px_rgba(120,146,135,0.4)] sm:h-11 sm:w-11 sm:rounded-[15px]">
             <svg
               viewBox="0 0 40 40"
               className="h-8 w-8"
@@ -83,12 +94,11 @@ export default function Navbar() {
             <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-[#071B17] bg-emerald-400" />
           </div>
 
-          <div className="leading-none">
-            <div className="text-[19px] font-black tracking-[-0.8px] sm:text-[21px]">
-              PARK.<span className="text-[#789200]">NearDEN🏡</span>
-
+          <div className="min-w-0 leading-none">
+            <div className="truncate text-[16px] font-black tracking-[-0.6px] sm:text-[21px] sm:tracking-[-0.8px]">
+              PARK.<span className="text-[#D9FF57]">NearDEN🏡</span>
             </div>
-            <p className="mt-1.5 text-[8px] font-bold tracking-[3px] text-[#8FA69A]">
+            <p className="mt-1 hidden text-[8px] font-bold tracking-[3px] text-[#8FA69A] sm:block">
               YOUR SPACE. YOUR WAY.
             </p>
           </div>

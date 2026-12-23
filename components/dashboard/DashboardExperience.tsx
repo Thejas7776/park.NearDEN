@@ -86,28 +86,28 @@ export default function DashboardExperience({
     <main className="min-h-screen bg-[#F5F7F2] pb-10 text-[#14271E]">
 
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E5EADF] bg-white/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1250px] items-center justify-between px-5 py-4 sm:px-8">
+      <header className="sticky top-0 z-30 border-b border-[#E5EADF] bg-white/95 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1250px] items-center justify-between gap-3 px-4 py-3.5 sm:px-8 sm:py-4">
 
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#173B2B] text-lg font-black text-[#D9FF57]">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#173B2B] text-base font-black text-[#D9FF57] sm:h-10 sm:w-10 sm:text-lg">
               P.
             </div>
 
-            <div>
-              <p className="text-lg font-black tracking-[0.12em]">
+            <div className="min-w-0">
+              <p className="truncate text-base font-black tracking-[0.1em] sm:text-lg sm:tracking-[0.12em]">
                 PARKNEAR<span className="text-[#91B94A]">.</span>
               </p>
-              <p className="text-[8px] font-bold tracking-[0.2em] text-[#849087]">
+              <p className="hidden text-[8px] font-bold tracking-[0.2em] text-[#849087] sm:block">
                 YOUR PARKING WORLD
               </p>
             </div>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/dashboard/bookings"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#DCE4D7] bg-[#F5F7F2] px-4 py-2.5 text-xs font-bold text-[#173B2B] transition hover:bg-[#E7EFE1]"
+              className="hidden items-center gap-2 rounded-xl border border-[#DCE4D7] bg-[#F5F7F2] px-4 py-2.5 text-xs font-bold text-[#173B2B] transition hover:bg-[#E7EFE1] sm:inline-flex"
             >
               Bookings
               {pendingBookings > 0 && (
@@ -119,18 +119,53 @@ export default function DashboardExperience({
             {isAdmin && (
               <Link
                 href="/admin"
-                className="inline-flex items-center rounded-xl bg-[#263CEB] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#1D30C7]"
+                className="hidden items-center rounded-xl bg-[#263CEB] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#1D30C7] sm:inline-flex"
               >
                 Admin
               </Link>
             )}
-            <div className="hidden text-right sm:block">
+            <div className="hidden text-right md:block">
               <p className="text-xs font-bold">Welcome back</p>
               <p className="text-[10px] text-[#879487]">{firstName}</p>
             </div>
             <LogoutButton />
           </div>
 
+        </div>
+
+        {/* Mobile quick navigation strip */}
+        <div className="flex gap-2 overflow-x-auto border-t border-[#EDF1E8] px-4 py-2.5 sm:hidden">
+          <Link
+            href="/find-parking"
+            className="shrink-0 rounded-full bg-[#173B2B] px-3.5 py-1.5 text-xs font-bold text-[#D9FF57]"
+          >
+            Find Parking
+          </Link>
+          <Link
+            href="/dashboard/listings"
+            className="shrink-0 rounded-full border border-[#DCE4D7] bg-[#F5F7F2] px-3.5 py-1.5 text-xs font-bold text-[#173B2B]"
+          >
+            My Spaces
+          </Link>
+          <Link
+            href="/dashboard/bookings"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#DCE4D7] bg-[#F5F7F2] px-3.5 py-1.5 text-xs font-bold text-[#173B2B]"
+          >
+            Bookings
+            {pendingBookings > 0 && (
+              <span className="rounded-full bg-[#173B2B] px-1.5 py-0.5 text-[10px] font-black text-[#D9FF57]">
+                {pendingBookings}
+              </span>
+            )}
+          </Link>
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="shrink-0 rounded-full bg-[#263CEB] px-3.5 py-1.5 text-xs font-bold text-white"
+            >
+              Admin
+            </Link>
+          )}
         </div>
       </header>
 

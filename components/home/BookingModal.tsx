@@ -113,12 +113,13 @@ export default function BookingModal({ listing, onClose }: BookingModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[2000] flex items-center justify-center bg-[#061B17]/65 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[2000] flex items-end justify-center bg-[#061B17]/65 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
     >
-      <div className="w-full max-w-lg rounded-3xl border border-[#E1E2D9] bg-white p-6 shadow-2xl sm:p-8">
+      <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-[#E1E2D9] bg-white p-5 pb-7 shadow-2xl sm:rounded-3xl sm:p-8">
+        <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-[#DCE0E4] sm:hidden" />
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#263CEB]">
