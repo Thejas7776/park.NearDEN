@@ -11,7 +11,7 @@ export default function Home() {
 
       <main>
         <Hero />
-        <ParkingSearch />
+        {/* <ParkingSearch /> */}
       </main>
 
       <Footer />

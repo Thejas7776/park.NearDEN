@@ -76,7 +76,7 @@ export default async function MyListingsPage() {
 
           <Link
             href="/dashboard/listings/new"
-            className="inline-flex items-center justify-center rounded-full bg-[#263CEB] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#192bb8]"
+            className="inline-flex items-center justify-center rounded-full bg-[#789200] px-15 py-15 text-lg font-bold text-white transition hover:bg-[#89A78F]"
           >
             + Add a parking space
           </Link>
@@ -128,7 +128,7 @@ export default async function MyListingsPage() {
             </p>
             <Link
               href="/dashboard/listings/new"
-              className="mt-7 inline-flex rounded-full bg-[#263CEB] px-7 py-4 text-sm font-bold text-white hover:bg-[#192bb8]"
+              className="mt-7 inline-flex rounded-full bg-[#789287] px-7 py-4 text-sm font-bold text-white hover:bg-[#192bb8]"
             >
               List your first space
             </Link>

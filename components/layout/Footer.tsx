@@ -17,8 +17,8 @@ export default function Footer() {
   return (
     <footer className="relative isolate overflow-hidden bg-[#071B17] text-white">
       {/* Background decoration */}
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -left-32 top-10 h-80 w-80 rounded-full bg-[#D9FF57]/[0.06] blur-[110px]" />
+      <div className="pointer-events-none absolute inset-0 -z-7 overflow-hidden">
+        <div className="absolute -left-32 top-10 h-60 w-80 rounded-full bg-[#D9FF57]/[0.06] blur-[110px]" />
         <div className="absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-emerald-500/[0.08] blur-[120px]" />
 
         <div

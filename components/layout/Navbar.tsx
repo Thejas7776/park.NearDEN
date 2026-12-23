@@ -13,9 +13,9 @@ type AuthUser = {
 };
 
 const navigation = [
-  { label: "Home", href: "/" },
-  { label: "Find Parking", href: "/find-parking" },
-  { label: "List Your Space", href: "/dashboard/listings/new" },
+  { label: "", href: "/" },
+  { label: "", href: "/find-parking" },
+  { label: "", href: "/dashboard/listings/new" },
 ];
 
 export default function Navbar() {
@@ -50,7 +50,7 @@ export default function Navbar() {
 
         {/* Decorative background glow */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
-          <div className="absolute -left-10 -top-16 h-32 w-32 rounded-full bg-[#D9FF57]/10 blur-3xl" />
+          <div className="absolute -left-10 -top-16 h-32 w-32 rounded-full bg-[#789287]/10 blur-3xl" />
           <div className="absolute -right-10 -bottom-16 h-32 w-32 rounded-full bg-emerald-400/10 blur-3xl" />
         </div>
 
@@ -60,7 +60,7 @@ export default function Navbar() {
           onClick={() => setMenuOpen(false)}
           className="group relative z-10 flex shrink-0 items-center gap-3"
         >
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-[15px] bg-[#D9FF10] shadow-[0_0_25px_rgba(120,146,135,0.15)] transition-all duration-500 group-hover:rotate-[-8deg] group-hover:scale-110 group-hover:shadow-[0_0_30px_rgba(120,146,135,0.4)]">
+          <div className="relative flex h-11 w-11 items-center justify-center rounded-[15px] bg-[#D9FF10] shadow-[0_0_25px_rgba(120,146,135,0.15)] transition-all duration-500 group-hover:rotate-[-8deg] group-hover:scale-100 group-hover:shadow-[0_0_30px_rgba(120,146,135,0.4)]">
             <svg
               viewBox="0 0 40 40"
               className="h-8 w-8"
@@ -161,7 +161,7 @@ export default function Navbar() {
 
               <Link
                 href="/login"
-                className="group relative hidden items-center gap-2 overflow-hidden rounded-full bg-[#D9FF57] px-5 py-3 text-[13px] font-black text-[#071B17] shadow-[0_5px_20px_rgba(217,255,87,0.12)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(217,255,87,0.3)] sm:flex"
+                className="group relative hidden items-center gap-2 overflow-hidden rounded-full bg-[#789287] px-5 py-3 text-[13px] font-black text-[#071B17] shadow-[0_5px_20px_rgba(217,255,87,0.12)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(217,255,87,0.3)] sm:flex"
               >
                 <span className="relative z-10">Get Started</span>
                 <span className="relative z-10 text-base transition-transform duration-300 group-hover:translate-x-1">
@@ -206,28 +206,13 @@ export default function Navbar() {
           aria-hidden={!menuOpen}
         >
           <div className="p-3">
-            <p className="px-3 pb-3 pt-2 text-[9px] font-bold tracking-[3px] text-[#718B7F]">
+            <p className="px-3 pb-3 pt-2 text-[9px] font-bold tracking-[3px] text-[#789287]">
               EXPLORE PARKNEAR
             </p>
 
-            {navigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                tabIndex={menuOpen ? 0 : -1}
-                onClick={() => setMenuOpen(false)}
-                className={`mb-1 flex items-center justify-between rounded-xl px-4 py-4 text-sm font-semibold transition ${isActive(item.href)
-                    ? "bg-[#D9FF57] text-[#071B17]"
-                    : "text-[#C2D0C9] hover:bg-white/[0.07] hover:text-white"
-                  }`}
-              >
-                {item.label}
-                <span>↗</span>
-              </Link>
-            ))}
 
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
-              {user ? (
+              {user ? ( 
                 <>
                   <Link
                     href="/dashboard/bookings"
@@ -262,7 +247,7 @@ export default function Navbar() {
                     href="/login"
                     tabIndex={menuOpen ? 0 : -1}
                     onClick={() => setMenuOpen(false)}
-                    className="rounded-xl bg-[#D9FF57] py-3 text-center text-sm font-black text-[#071B17] transition hover:bg-white"
+                    className="rounded-xl bg-[#789287] py-3 text-center text-sm font-black text-[#010B09] transition hover:bg-white"
                   >
                     Get Started →
                   </Link>

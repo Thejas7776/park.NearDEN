@@ -321,7 +321,7 @@ export default function DashboardExperience({
 
               <Link
                 href="/dashboard/listings/new"
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#173B2B] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#28563D]"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#789287] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#28563D]"
               >
                 + Add parking space
               </Link>
@@ -371,7 +371,7 @@ export default function DashboardExperience({
 
               <Link
                 href="/dashboard/listings/new"
-                className="mt-6 inline-flex rounded-xl bg-[#173B2B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#28563D]"
+                className="mt-6 inline-flex rounded-xl bg-[#789287] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#28563D]"
               >
                 Add my parking space
               </Link>
