@@ -49,7 +49,12 @@ export default function Hero() {
   }, []);
 
   const handleMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(pointer: coarse)').matches
+    ) {
+      return;
+    }
 
     const rect = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width - 0.5;
@@ -125,12 +130,12 @@ export default function Hero() {
         PARK
       </div>
 
-      <div className="relative mx-auto max-w-[1500px] px-5 pb-16 pt-5 sm:px-10 sm:pb-24 sm:pt-7 lg:px-16 lg:pt-8">
-        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.08fr] lg:gap-8">
+      <div className="relative mx-auto max-w-[1500px] px-4 pb-12 pt-5 sm:px-10 sm:pb-24 sm:pt-7 lg:px-16 lg:pt-8">
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.08fr] lg:gap-8">
 
           {/* LEFT: Editorial content */}
           <div className="relative z-10">
-            <div className={`mb-6 flex items-center gap-3 ${visible ? 'pn-reveal' : 'opacity-0'}`}>
+            <div className={`mb-5 flex items-center gap-3 sm:mb-6 ${visible ? 'pn-reveal' : 'opacity-0'}`}>
               <span className="h-3 w-3 rotate-45 bg-[#789200]" />
               <span className="text-[11px] font-black uppercase tracking-[0.22em] text-[#789200]">
                 PARKING, WITHOUT THE HUNT
@@ -138,16 +143,16 @@ export default function Hero() {
             </div>
 
             {/* City pride message */}
-            <div className={`mb-8 max-w-xl border-l-[5px] border-[#789200] bg-[#17224] px-5 py-5 shadow-[0_12px_30px_rgba(23,43,35,0.10)] sm:px-6 ${visible ? 'pn-reveal pn-stagger-1' : 'opacity-0'}`}>
+            <div className={`mb-6 max-w-xl rounded-r-2xl border-l-[5px] border-[#789200] bg-[#EAF2DF] px-4 py-4 shadow-[0_12px_30px_rgba(23,43,35,0.08)] sm:mb-8 sm:px-6 sm:py-5 ${visible ? 'pn-reveal pn-stagger-1' : 'opacity-0'}`}>
               <p className="text-[10px] font-black uppercase tracking-[0.24em] text-[#944C00]">
                 🌿 A CITY WE LOVE
               </p>
 
-              <h2 className="mt-1 text-xl font-black tracking-tight text-green-900 sm:text-2xl">
+              <h2 className="mt-1 text-lg font-black tracking-tight text-green-900 sm:text-2xl">
                 Mysuru, Cleanest city in India.!
               </h2>
 
-              <div className="mt-3 max-w-md text-sm leading-6 text-[#789289] sm:text-base text-style-italic">
+              <div className="mt-2.5 max-w-md text-sm leading-6 text-[#4A6158] sm:mt-3 sm:text-base">
                 <p>Lets make our city cleaner, together.</p>
 
                 <p className="mt-1">
@@ -157,28 +162,49 @@ export default function Hero() {
               </div>
             </div>
 
-            <h1 className={`max-w-[720px] text-[clamp(4rem,8.2vw,8.5rem)] font-black leading-[0.83] tracking-[-0.09em] ${visible ? 'pn-reveal pn-stagger-2' : 'opacity-0'}`}>
+            <h1 className={`max-w-[720px] text-[clamp(2.85rem,8.2vw,8.5rem)] font-black leading-[0.86] tracking-[-0.08em] ${visible ? 'pn-reveal pn-stagger-2' : 'opacity-0'}`}>
               PARKING
               <br />
               <span className="relative inline-block text-[#789200]">
                 IS
-                <span className="absolute -bottom-2 left-0 h-[7px] w-full bg-[#D9FF57]" />
+                <span className="absolute -bottom-1.5 left-0 h-[6px] w-full bg-[#D9FF57] sm:-bottom-2 sm:h-[7px]" />
               </span>
               <br />
-              <span className="font-serif font-normal italic tracking-[-0.08em]">
+              <span className="font-serif font-normal italic tracking-[-0.07em]">
                 closer.
               </span>
             </h1>
 
-            <div className={`mt-9 flex max-w-lg gap-4 ${visible ? 'pn-reveal pn-stagger-3' : 'opacity-0'}`}>
+            <div className={`mt-6 flex max-w-lg gap-3.5 sm:mt-9 sm:gap-4 ${visible ? 'pn-reveal pn-stagger-3' : 'opacity-0'}`}>
               <div className="mt-1 w-1 shrink-0 bg-[#789200]" />
-              <p className="text-base leading-8 text-[#59615B] sm:text-lg">
+              <p className="text-sm leading-7 text-[#59615B] sm:text-lg sm:leading-8">
                 Discover private parking spaces around your destination.
                 Find a nearby spot shared by someone in your neighbourhood.
               </p>
             </div>
 
-            <div className="mt-14 flex items-center gap-5 border-t border-[#D7D8CE] pt-6">
+            {/* Mobile-first CTAs */}
+            <div className={`mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden ${visible ? 'pn-reveal pn-stagger-4' : 'opacity-0'}`}>
+              <button
+                type="button"
+                onClick={() => handleAction('/find-parking')}
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#789208] px-6 py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#111111]"
+              >
+                Find parking
+                <span aria-hidden="true">↗</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleAction('/dashboard/listings/new')}
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-2 border-[#18211C] bg-[#F4F2E9] px-6 py-3.5 text-sm font-bold text-[#111713] transition hover:bg-[#789200]"
+              >
+                Share your space
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <div className="mt-9 flex items-center gap-4 border-t border-[#D7D8CE] pt-5 sm:mt-14 sm:gap-5 sm:pt-6">
               <div className="flex items-center gap-1">
                 <span className="h-2 w-2 rounded-full bg-[#263CEB]" />
                 <span className="h-2 w-2 rounded-full bg-[#789200]" />
@@ -190,15 +216,15 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* RIGHT: Parking visual and action buttons */}
+          {/* RIGHT: Parking visual and desktop action buttons */}
           <div
             className={`relative mx-auto w-full max-w-[690px] ${visible ? 'pn-reveal pn-stagger-2' : 'opacity-0'}`}
             onMouseMove={handleMove}
             onMouseLeave={resetTilt}
             style={{ perspective: '1200px' }}
           >
-            {/* ACTION BUTTONS */}
-            <div className="mb-6 flex flex-wrap justify-end gap-3">
+            {/* ACTION BUTTONS (Desktop) */}
+            <div className="mb-6 hidden flex-wrap justify-end gap-3 lg:flex">
               <button
                 type="button"
                 onClick={() => handleAction('/find-parking')}
@@ -229,9 +255,9 @@ export default function Hero() {
               }}
             >
               {/* Main visual */}
-              <div className="relative min-h-[490px] overflow-hidden rounded-[2rem] bg-[#789201] p-4 shadow-[0_35px_80px_rgba(38,60,235,.18)] sm:min-h-[570px] sm:p-7">
+              <div className="relative min-h-[360px] overflow-hidden rounded-[1.75rem] bg-[#789201] p-4 shadow-[0_35px_80px_rgba(38,60,235,.18)] sm:min-h-[570px] sm:rounded-[2rem] sm:p-7">
 
-                <div className="pointer-events-none absolute -right-4 -top-16 text-[17rem] font-black leading-none tracking-[-0.12em] text-white/[0.055]">
+                <div className="pointer-events-none absolute -right-4 -top-16 text-[13rem] font-black leading-none tracking-[-0.12em] text-white/[0.055] sm:text-[17rem]">
                   P
                 </div>
 
@@ -240,20 +266,20 @@ export default function Hero() {
                     <p className="text-[10px] font-bold tracking-[0.22em] text-[#263CEB]">
                       YOUR NEXT PARKING SPOT
                     </p>
-                    <h2 className="mt-3 text-2xl font-bold leading-tight text-white sm:text-3xl">
+                    <h2 className="mt-2 text-xl font-bold leading-tight text-white sm:mt-3 sm:text-3xl">
                       Find your way
                       <br />
                       to a better spot.
                     </h2>
                   </div>
 
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#D9FF57] text-2xl font-bold text-[#17211B] transition-transform duration-500 hover:rotate-45">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#D9FF57] text-xl font-bold text-[#17211B] transition-transform duration-500 hover:rotate-45 sm:h-12 sm:w-12 sm:text-2xl">
                     ↗
                   </div>
                 </div>
 
                 {/* Neighbourhood map */}
-                <div className="relative mt-7 h-[320px] overflow-hidden rounded-[1.5rem] bg-[#EAEBDD] sm:h-[375px]">
+                <div className="relative mt-5 h-[240px] overflow-hidden rounded-[1.25rem] bg-[#EAEBDD] sm:mt-7 sm:h-[375px] sm:rounded-[1.5rem]">
 
                   <div
                     className="absolute inset-0 opacity-40"
@@ -358,7 +384,7 @@ export default function Hero() {
               </div>
 
               {/* Lime corner accent */}
-              <div className="absolute -bottom-5 -left-5 -z-10 h-28 w-28 rounded-[2rem] bg-[#D9FF57]" />
+              <div className="hidden sm:block absolute -bottom-5 -left-5 -z-10 h-28 w-28 rounded-[2rem] bg-[#D9FF57]" />
             </div>
 
             {/* Side label */}

@@ -141,20 +141,20 @@ export default async function BookingsPage() {
   return (
     <main className="min-h-screen bg-[#F4F2E9] text-[#111713]">
       <header className="border-b border-black/10 bg-[#061B17] text-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <Link href="/dashboard" className="text-xl font-black tracking-tight">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
+          <Link href="/dashboard" className="text-lg font-black tracking-tight sm:text-xl">
             PARK<span className="text-[#D9FF57]">NEAR</span>
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <Link
               href="/dashboard"
-              className="text-sm text-white/70 hover:text-white"
+              className="text-xs font-medium text-white/80 hover:text-white sm:text-sm"
             >
               Dashboard
             </Link>
             <Link
               href="/dashboard/listings"
-              className="text-sm text-white/70 hover:text-white"
+              className="text-xs font-medium text-white/80 hover:text-white sm:text-sm"
             >
               My Spaces
             </Link>
@@ -163,7 +163,7 @@ export default async function BookingsPage() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-7xl px-6 py-12">
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#263CEB]">
@@ -180,7 +180,7 @@ export default async function BookingsPage() {
 
           <Link
             href="/find-parking"
-            className="inline-flex items-center justify-center rounded-full bg-[#263CEB] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#192bb8]"
+            className="inline-flex w-full items-center justify-center rounded-full bg-[#263CEB] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#192bb8] sm:w-auto"
           >
             + Find a Space
           </Link>

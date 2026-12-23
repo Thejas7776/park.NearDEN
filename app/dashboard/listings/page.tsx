@@ -42,15 +42,15 @@ export default async function MyListingsPage() {
   return (
     <main className="min-h-screen bg-[#F4F2E9] text-[#111713]">
       <header className="border-b border-black/10 bg-[#061B17] text-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <Link href="/dashboard" className="text-xl font-black tracking-tight">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
+          <Link href="/dashboard" className="text-lg font-black tracking-tight sm:text-xl">
             PARK<span className="text-[#D9FF57]">NEAR</span>
           </Link>
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard" className="text-sm text-white/70 hover:text-white">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <Link href="/dashboard" className="text-xs font-medium text-white/80 hover:text-white sm:text-sm">
               Dashboard
             </Link>
-            <Link href="/dashboard/bookings" className="text-sm text-white/70 hover:text-white">
+            <Link href="/dashboard/bookings" className="text-xs font-medium text-white/80 hover:text-white sm:text-sm">
               Bookings
             </Link>
             <LogoutButton />
@@ -58,7 +58,7 @@ export default async function MyListingsPage() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-7xl px-6 py-12">
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#263CEB]">
@@ -76,7 +76,7 @@ export default async function MyListingsPage() {
 
           <Link
             href="/dashboard/listings/new"
-            className="inline-flex items-center justify-center rounded-full bg-[#789200] px-15 py-15 text-lg font-bold text-white transition hover:bg-[#89A78F]"
+            className="inline-flex w-full items-center justify-center rounded-full bg-[#789200] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#5E7300] sm:w-auto sm:text-base"
           >
             + Add a parking space
           </Link>

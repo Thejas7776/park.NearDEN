@@ -399,7 +399,7 @@ export default function ParkingSearch() {
                         ))}
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EAEC] pt-4 text-sm">
+                      <div className="mt-4 flex flex-col gap-3 border-t border-[#E8EAEC] pt-4 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                         <div className="flex gap-4">
                           {listing.hourlyPrice !== null && (
                             <span className="font-semibold text-[#111713]">
@@ -414,18 +414,18 @@ export default function ParkingSearch() {
                           )}
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="grid grid-cols-[auto_1fr] gap-2 sm:flex sm:items-center">
                           <button
                             type="button"
                             onClick={() => setReportingListing(listing)}
-                            className="rounded-xl border border-[#DCE0E4] px-3 py-2 text-xs font-semibold text-[#68717D] transition hover:border-rose-300 hover:text-rose-700"
+                            className="min-h-[40px] rounded-xl border border-[#DCE0E4] px-3.5 py-2 text-xs font-semibold text-[#68717D] transition hover:border-rose-300 hover:text-rose-700"
                           >
                             Report
                           </button>
                           <button
                             type="button"
                             onClick={() => setSelectedListing(listing)}
-                            className="rounded-xl bg-[#10251D] px-4 py-2 text-xs font-bold text-[#D9FF57] transition hover:bg-[#1B3C2F]"
+                            className="min-h-[40px] rounded-xl bg-[#10251D] px-4 py-2 text-xs font-bold text-[#D9FF57] transition hover:bg-[#1B3C2F]"
                           >
                             Request Booking →
                           </button>
